@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "Slovo",
+    "slug": "slovo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "slovo",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "app.slovo",
+      "versionCode": 10000,
+      "adaptiveIcon": {
+        "backgroundColor": "#2B44D6",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": { "favicon": "./assets/images/favicon.png" },
+    "plugins": [
+      "expo-router",
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        { "icon": "./assets/images/notification-icon.png", "color": "#2B44D6", "defaultChannel": "slovo-lembrete" }
+      ],
+      [
+        "expo-splash-screen",
+        { "backgroundColor": "#E6EBFF", "image": "./assets/images/splash-icon.png", "imageWidth": 96 }
+      ]
+    ],
+    "experiments": { "typedRoutes": true, "reactCompiler": false },
+    "owner": "edupoliglotas-team"
+  }
+}

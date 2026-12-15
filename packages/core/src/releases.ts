@@ -1,0 +1,16 @@
+/** Notas das versões (mais recente primeiro). */
+export const RELEASES: { version: string; date: string; features: string[]; improvements: string[]; fixes: string[] }[] = [
+  {
+    version: '1.0.0', date: '2026-12-15',
+    features: [
+      'Perguntas com 5 alternativas nos dois sentidos: russo → português e português → russo',
+      'Frase do vídeo e notas de gramática logo depois de cada resposta',
+      'Repetição em caixas: o que você erra volta na mesma sessão e no dia seguinte',
+      'Leitura das palavras e frases em russo, com velocidade normal e devagar',
+      'Lembrete diário ou semanal, que não aparece se você já estudou no dia',
+      'Colar a tabela do Google Docs ou do Word direto no app',
+    ],
+    improvements: ['Funciona sem internet; com login Google, sincroniza com o site'],
+    fixes: [],
+  },
+];

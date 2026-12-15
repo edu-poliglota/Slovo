@@ -1,0 +1,11 @@
+{
+  "name": "slovo",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "mobile": "npm run start -w mobile",
+    "typecheck": "npm run typecheck -w @slovo/core && npm run typecheck -w mobile",
+    "test": "node --test packages/core/test/*.test.ts"
+  }
+}

@@ -1,0 +1,26 @@
+/** Modelo A colorido (aprovado): fundo azulado, cartões brancos, azul forte e amarelo de destaque. */
+export const colors = {
+  bg: '#E6EBFF',
+  card: '#FFFFFF',
+  line: '#C9D3FF',
+  ink: '#14182B',
+  mute: '#6B7189',
+  pri: '#2B44D6',
+  priDark: '#2236B8',
+  onPri: '#FFFFFF',
+  soft: '#E8ECFF',
+  frase: '#D6DEFF',
+  yellow: '#FFD84D',
+  yellowSoft: '#FFF3C4',
+  yellowLine: '#F2C94C',
+  ok: '#14904F',
+  okSoft: '#C8F0D6',
+  okText: '#0B5E33',
+  greenSoft: '#D3F5E0',
+  greenLine: '#5CC98A',
+  bad: '#D32F2F',
+  badSoft: '#FFD3D3',
+  badText: '#8E1616',
+  coral: '#FF6B6B',
+} as const;
+export type Colors = typeof colors;

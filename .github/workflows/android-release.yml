@@ -1,0 +1,114 @@
+# Gera o APK Android quando um release é publicado no GitHub e anexa o .apk ao release.
+# Segredos (Settings → Secrets and variables → Actions):
+#   EXPO_TOKEN     token de acesso da Expo (busca a chave de assinatura guardada na Expo)
+#   RELEASES_TOKEN token do GitHub com escrita em edu-poliglota/slovo-releases (repositório público
+#                  de onde o app baixa as atualizações e verifica se há versão nova)
+# O APK é gerado aqui mesmo no GitHub (eas build --local): não gasta a cota mensal de builds da Expo.
+# A tag do release define a versão: v2.1.0 → versão 2.1.0, versionCode 20100.
+name: APK Android no release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag do release que vai receber o APK (ex.: v2.1.1)'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+      RELEASES_REPO: edu-poliglota/slovo-releases
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Conferir segredo
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Cadastre o segredo EXPO_TOKEN em Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          if [ -z "$RELEASES_TOKEN" ]; then
+            echo "::error::Cadastre o segredo RELEASES_TOKEN em Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # O Android SDK já vem instalado no ubuntu-latest (ANDROID_HOME).
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Versão a partir da tag
+        working-directory: apps/mobile
+        run: |
+          VERSION="${TAG#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::A tag precisa ser no formato v1.2.3 (recebi '$TAG')."
+            exit 1
+          fi
+          IFS=. read -r MA MI PA <<< "$VERSION"
+          CODE=$((MA * 10000 + MI * 100 + PA))
+          node -e '
+            const fs = require("fs");
+            const f = "app.json";
+            const j = JSON.parse(fs.readFileSync(f, "utf8"));
+            j.expo.version = process.argv[1];
+            j.expo.android.versionCode = Number(process.argv[2]);
+            fs.writeFileSync(f, JSON.stringify(j, null, 2) + "\n");
+          ' "$VERSION" "$CODE"
+          sed -i "s/export const APP_VERSION = '[^']*';/export const APP_VERSION = '$VERSION';/" ../../packages/core/src/constants.ts
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Versão $VERSION, versionCode $CODE"
+
+      # Primeira vez: cria (ou liga) o projeto "slovo" na Expo, sem precisar rodar nada no computador.
+      - name: Ligar o projeto na Expo
+        working-directory: apps/mobile
+        run: |
+          if ! node -e 'process.exit(require("./app.json").expo?.extra?.eas?.projectId ? 0 : 1)'; then
+            npx --yes eas-cli@latest init --non-interactive --force
+          fi
+
+      - name: Gerar APK (no próprio GitHub, com a chave da Expo)
+        working-directory: apps/mobile
+        run: |
+          npx --yes eas-cli@latest build --platform android --profile production \
+            --local --non-interactive --output "$GITHUB_WORKSPACE/Slovo-$VERSION.apk"
+          ls -lh "$GITHUB_WORKSPACE/Slovo-$VERSION.apk"
+
+      - name: Anexar APK ao release
+        run: gh release upload "$TAG" "Slovo-$VERSION.apk" --clobber --repo "$GITHUB_REPOSITORY"
+
+      - name: Publicar no repositório público (o app verifica e baixa daqui)
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body -q .body > notes.md || true
+          [ -s notes.md ] || echo "Versão $VERSION" > notes.md
+          if GH_TOKEN="$RELEASES_TOKEN" gh release view "$TAG" --repo "$RELEASES_REPO" >/dev/null 2>&1; then
+            GH_TOKEN="$RELEASES_TOKEN" gh release edit "$TAG" --repo "$RELEASES_REPO" --notes-file notes.md --title "Slovo $VERSION"
+          else
+            GH_TOKEN="$RELEASES_TOKEN" gh release create "$TAG" --repo "$RELEASES_REPO" --notes-file notes.md --title "Slovo $VERSION" --latest
+          fi
+          GH_TOKEN="$RELEASES_TOKEN" gh release upload "$TAG" "Slovo-$VERSION.apk" --clobber --repo "$RELEASES_REPO"

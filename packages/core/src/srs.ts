@@ -1,0 +1,205 @@
+// Slovo — repetição em caixas (sistema de Leitner simplificado).
+// Cada palavra tem duas "cartas": russo → português (ru_pt) e português → russo (pt_ru).
+import { plainKey } from './importTable.ts';
+import type { Direction, Review, Word } from './types.ts';
+
+const DAY = 86400000;
+/** Dias até a próxima revisão depois de acertar e ir para a caixa N. */
+export const INTERVAL_DAYS: Record<number, number> = { 1: 1, 2: 2, 3: 4, 4: 7, 5: 15, 6: 30 };
+export const MAX_BOX = 6;
+/** Caixa a partir da qual a carta conta como dominada. */
+export const MASTERED_BOX = 5;
+
+export const reviewKey = (wordId: string, dir: Direction) => `${wordId}:${dir}`;
+
+/** Fim do dia local de `now` (o que vence hoje entra na sessão de hoje). */
+export function endOfDay(now: Date): number {
+  const d = new Date(now);
+  d.setHours(23, 59, 59, 999);
+  return d.getTime();
+}
+
+export function dayKey(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/**
+ * Registra uma resposta.
+ * - Acertou: sobe uma caixa e volta em INTERVAL_DAYS.
+ * - Errou: volta para a caixa 1 e fica para hoje mesmo.
+ * - `retry` = segunda tentativa na mesma sessão depois de errar: acertar só confirma a caixa 1 (volta amanhã).
+ */
+export function answer(prev: Review | undefined, wordId: string, dir: Direction, correct: boolean, now = new Date(), retry = false): Review {
+  const base: Review = prev ?? {
+    word_id: wordId, direction: dir, box: 0, due_at: now.toISOString(),
+    correct: 0, wrong: 0, last_answer_at: null, last_wrong_at: null,
+  };
+  const iso = now.toISOString();
+  if (!correct) {
+    return { ...base, box: 1, due_at: iso, wrong: base.wrong + 1, last_answer_at: iso, last_wrong_at: iso };
+  }
+  const box = retry ? 1 : Math.min(MAX_BOX, base.box + 1);
+  const due = new Date(now.getTime() + INTERVAL_DAYS[box] * DAY);
+  return { ...base, box, due_at: due.toISOString(), correct: base.correct + 1, last_answer_at: iso };
+}
+
+export type ItemKind = 'erro' | 'revisao' | 'nova';
+export interface SessionItem {
+  word: Word;
+  dir: Direction;
+  kind: ItemKind;
+}
+
+export interface SessionOptions {
+  size: number;
+  maxNew: number;
+  /** Só estas listas (vazio = todas). */
+  listIds?: string[];
+}
+
+/** Monta a sessão: primeiro o que foi errado, depois o que venceu, depois palavras novas. */
+export function buildSession(words: Word[], reviews: Map<string, Review>, now = new Date(), opt: SessionOptions): SessionItem[] {
+  const limit = endOfDay(now);
+  const pool = words.filter((w) => !w.deleted_at && (!opt.listIds?.length || opt.listIds.includes(w.list_id)));
+  const errs: (SessionItem & { t: number })[] = [];
+  const due: (SessionItem & { t: number })[] = [];
+  const fresh: SessionItem[] = [];
+  for (const w of pool) {
+    const a = reviews.get(reviewKey(w.id, 'ru_pt'));
+    const b = reviews.get(reviewKey(w.id, 'pt_ru'));
+    if (!a || a.box === 0) {
+      fresh.push({ word: w, dir: 'ru_pt', kind: 'nova' });
+      continue;
+    }
+    for (const [dir, r] of [['ru_pt', a], ['pt_ru', b]] as const) {
+      if (!r || r.box === 0) {
+        // O sentido inverso entra depois do primeiro acerto em russo → português.
+        if (dir === 'pt_ru' && a.correct > 0) due.push({ word: w, dir, kind: 'revisao', t: Date.parse(a.last_answer_at ?? a.due_at) });
+        continue;
+      }
+      const t = Date.parse(r.due_at);
+      if (t > limit) continue;
+      if (r.box === 1 && r.last_wrong_at) errs.push({ word: w, dir, kind: 'erro', t });
+      else due.push({ word: w, dir, kind: 'revisao', t });
+    }
+  }
+  errs.sort((x, y) => x.t - y.t);
+  due.sort((x, y) => x.t - y.t);
+  fresh.sort((x, y) => x.word.position - y.word.position);
+  const out: SessionItem[] = [];
+  const seen = new Set<string>();
+  const push = (it: SessionItem) => {
+    // Os dois sentidos da mesma palavra não vêm na mesma sessão.
+    if (out.length >= opt.size || seen.has(it.word.id)) return;
+    seen.add(it.word.id);
+    out.push({ word: it.word, dir: it.dir, kind: it.kind });
+  };
+  errs.forEach(push);
+  due.forEach(push);
+  fresh.slice(0, opt.maxNew).forEach(push);
+  return interleave(out);
+}
+
+/** Espalha os tipos para não ficar uma sequência longa só de erros. */
+function interleave(items: SessionItem[]): SessionItem[] {
+  const groups = [items.filter((i) => i.kind === 'erro'), items.filter((i) => i.kind === 'revisao'), items.filter((i) => i.kind === 'nova')];
+  const out: SessionItem[] = [];
+  while (groups.some((g) => g.length)) for (const g of groups) if (g.length) out.push(g.shift()!);
+  return out;
+}
+
+export function sessionCounts(items: SessionItem[]) {
+  return {
+    total: items.length,
+    erro: items.filter((i) => i.kind === 'erro').length,
+    revisao: items.filter((i) => i.kind === 'revisao').length,
+    nova: items.filter((i) => i.kind === 'nova').length,
+  };
+}
+
+/** Texto mostrado como resposta (e nas alternativas) em cada sentido. */
+export const answerText = (w: Word, dir: Direction) => (dir === 'ru_pt' ? w.translation : w.term);
+export const promptText = (w: Word, dir: Direction) => (dir === 'ru_pt' ? w.term : w.translation);
+
+const norm = (s: string) => plainKey(s);
+
+/**
+ * 5 alternativas (ou menos, se não houver palavras suficientes): a certa + 4 da mesma lista,
+ * de preferência com tamanho parecido. Sem repetir textos iguais.
+ */
+export function buildOptions(word: Word, dir: Direction, all: Word[], rnd: () => number = Math.random, n = 5): { options: string[]; correct: number } {
+  const right = answerText(word, dir);
+  const used = new Set([norm(right)]);
+  const pick = (cands: Word[]) => {
+    const out: string[] = [];
+    const scored = cands
+      .map((w) => ({ t: answerText(w, dir), s: Math.abs(answerText(w, dir).length - right.length) + rnd() * 4 }))
+      .sort((a, b) => a.s - b.s);
+    for (const c of scored) {
+      if (out.length >= n - 1) break;
+      const k = norm(c.t);
+      if (!c.t || used.has(k)) continue;
+      used.add(k);
+      out.push(c.t);
+    }
+    return out;
+  };
+  const alive = all.filter((w) => !w.deleted_at && w.id !== word.id);
+  let wrong = pick(alive.filter((w) => w.list_id === word.list_id));
+  if (wrong.length < n - 1) wrong = wrong.concat(pick(alive.filter((w) => w.list_id !== word.list_id))).slice(0, n - 1);
+  const options = shuffle([right, ...wrong], rnd);
+  return { options, correct: options.indexOf(right) };
+}
+
+export function shuffle<T>(arr: T[], rnd: () => number = Math.random): T[] {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+export type WordState = 'dominada' | 'aprendendo' | 'nova';
+export function wordState(w: Word, reviews: Map<string, Review>): WordState {
+  const a = reviews.get(reviewKey(w.id, 'ru_pt'));
+  const b = reviews.get(reviewKey(w.id, 'pt_ru'));
+  if ((a?.box ?? 0) >= MASTERED_BOX && (b?.box ?? 0) >= MASTERED_BOX) return 'dominada';
+  if ((a?.box ?? 0) > 0 || (b?.box ?? 0) > 0) return 'aprendendo';
+  return 'nova';
+}
+
+export function progressStats(words: Word[], reviews: Map<string, Review>) {
+  const alive = words.filter((w) => !w.deleted_at);
+  const res = { dominada: 0, aprendendo: 0, nova: 0, total: alive.length };
+  for (const w of alive) res[wordState(w, reviews)]++;
+  return res;
+}
+
+/** Palavras com 3 erros ou mais (somando os dois sentidos), mais erradas primeiro. */
+export function repeatedErrors(words: Word[], reviews: Map<string, Review>, min = 3) {
+  return words
+    .filter((w) => !w.deleted_at)
+    .map((w) => ({ word: w, wrong: (reviews.get(reviewKey(w.id, 'ru_pt'))?.wrong ?? 0) + (reviews.get(reviewKey(w.id, 'pt_ru'))?.wrong ?? 0) }))
+    .filter((x) => x.wrong >= min)
+    .sort((a, b) => b.wrong - a.wrong);
+}
+
+/** Dias seguidos estudando, contando hoje ou ontem como último dia. */
+export function streak(days: string[], now = new Date()): number {
+  const set = new Set(days);
+  const d = new Date(now);
+  if (!set.has(dayKey(d))) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (set.has(dayKey(d))) {
+    n++;
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+
+/** Quantas perguntas estariam esperando num dia (para o texto do lembrete). */
+export function dueCountOn(date: Date, words: Word[], reviews: Map<string, Review>, opt: SessionOptions): number {
+  return buildSession(words, reviews, date, opt).length;
+}
