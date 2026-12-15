@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="vivid.css">
+<style>
+.board{width:auto}
+#app .row{gap:40px}
+/* site */
+#site{display:none;width:1280px;height:800px;background:var(--bg);font-family:Inter}
+#site.on{display:flex;flex-direction:column}
+.nav{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 32px;gap:36px}
+.nav .logo{font-size:24px}
+.nav a{font-weight:600;color:var(--mut);font-size:15px;text-decoration:none;height:64px;display:flex;align-items:center}
+.nav a.on{color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
+.wrap{flex:1;display:flex;gap:24px;padding:24px 32px 0;min-height:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
+h2{font-family:'Space Grotesk';font-size:22px;margin-bottom:4px}
+.sub{color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.3px;padding:9px 10px;border-bottom:1px solid var(--line);text-transform:uppercase}
+td{padding:10px;border-bottom:1px solid #EEF0F5;vertical-align:top}
+td.w{font-weight:700;font-size:15px}
+td.n{color:var(--mut);font-size:12.5px;font-weight:500}
+td.ru:not(.w){font-weight:500}
+.st{width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
+tr.warn td{background:#FFF8E6}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}
+</style>
+</head>
+<body>
+
+<!-- ============ APP: pergunta inversa ============ -->
+<div class="board A" id="app">
+  <div class="bh"><h1>Modelo A · Português → Russo</h1><p>Pergunta inversa, alternativas em cirílico.</p></div>
+  <div class="row">
+
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div style="display:flex;align-items:center;gap:14px;padding:8px 24px 0">
+      <span style="font-size:26px;color:var(--mut)">×</span>
+      <div style="flex:1;height:8px;border-radius:9px;background:#E3E6EF"><div style="width:47%;height:100%;border-radius:9px;background:var(--blue)"></div></div>
+      <span style="font-weight:700;font-size:15px">7/15</span>
+    </div>
+    <div style="padding:14px 20px 0">
+      <div class="card hero" style="padding:20px;text-align:center">
+        <div style="font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.5px">PORTUGUÊS → RUSSO</div>
+        <div style="font-size:46px;font-weight:800;margin:6px 0 4px;letter-spacing:-1px">coleira</div>
+        <div style="font-size:14px;color:var(--mut)">Animais e cuidados</div>
+      </div>
+    </div>
+    <div style="padding:14px 20px 0;display:flex;flex-direction:column;gap:9px">
+      <div class="alt ru" style="height:56px;font-weight:600"><b>A</b>кле́тка</div>
+      <div class="alt ru" style="height:56px;font-weight:600"><b>B</b>корм</div>
+      <div class="alt ru" style="height:56px;font-weight:600"><b>C</b>оше́йник</div>
+      <div class="alt ru" style="height:56px;font-weight:600"><b>D</b>ветерина́р</div>
+      <div class="alt ru" style="height:56px;font-weight:600"><b>E</b>живо́тное</div>
+    </div>
+    <div style="flex:1"></div>
+    <div style="padding:0 20px 26px">
+      <div style="font-size:14px;color:var(--mut);text-align:center;margin-bottom:10px">Toque numa alternativa para ouvir e responder</div>
+      <div class="btn" style="background:#E3E6EF;color:#9AA0B5">Próxima</div>
+    </div>
+  </div><div class="cap">Antes de escolher</div></div>
+
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div style="display:flex;align-items:center;gap:14px;padding:8px 24px 0">
+      <span style="font-size:26px;color:var(--mut)">×</span>
+      <div style="flex:1;height:8px;border-radius:9px;background:#E3E6EF"><div style="width:47%;height:100%;border-radius:9px;background:var(--blue)"></div></div>
+      <span style="font-weight:700;font-size:15px">7/15</span>
+    </div>
+    <div style="padding:14px 20px 0">
+      <div class="card hero" style="padding:16px 20px;text-align:center">
+        <div style="font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.5px">PORTUGUÊS → RUSSO</div>
+        <div style="font-size:40px;font-weight:800;margin:4px 0 0;letter-spacing:-1px">coleira</div>
+      </div>
+    </div>
+    <div style="padding:12px 20px 0;display:flex;flex-direction:column;gap:8px">
+      <div class="alt ru" style="height:50px;font-weight:600"><b>A</b>кле́тка</div>
+      <div class="alt err ru" style="height:50px;font-weight:600"><b>B</b>корм</div>
+      <div class="alt ok ru" style="height:50px;font-weight:600;justify-content:space-between"><span style="display:flex;align-items:center;gap:14px"><b>C</b>оше́йник</span><svg class="g" viewBox="0 0 24 24" fill="none" stroke="#1E9E5A" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></div>
+      <div class="alt ru" style="height:50px;font-weight:600"><b>D</b>ветерина́р</div>
+      <div class="alt ru" style="height:50px;font-weight:600"><b>E</b>живо́тное</div>
+    </div>
+    <div style="padding:12px 20px 0">
+      <div class="card frase" style="padding:14px 16px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.5px">FRASE DO VÍDEO</span><span style="color:var(--blue)"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></span></div>
+        <div class="ru" style="font-size:21px;font-weight:600;margin-top:4px">но́вый <span style="color:var(--blue);font-weight:800;border-bottom:2px solid var(--blue)">оше́йник</span> для соба́ки</div>
+        <div style="font-size:13px;color:var(--mut);margin-top:6px">м · gen. оше́йника</div>
+      </div>
+    </div>
+    <div style="flex:1"></div>
+    <div style="padding:0 20px 26px">
+      <div style="font-size:15px;color:var(--err);font-weight:600;margin-bottom:10px;text-align:center">Volta para revisão daqui a pouco</div>
+      <div class="btn bp">Próxima</div>
+    </div>
+  </div><div class="cap">Após escolher (erro)</div></div>
+
+  <div style="width:330px;padding-top:40px">
+    <div style="background:#fff;border-radius:20px;padding:24px;border:1px solid var(--line)">
+      <div style="font-family:'Space Grotesk';font-size:20px;font-weight:700;margin-bottom:14px">Como funciona</div>
+      <div style="font-size:15px;line-height:1.55;color:#3A4060">
+        <p style="margin-bottom:10px"><b>Os dois sentidos</b> aparecem misturados na sessão.</p>
+        <p style="margin-bottom:10px">Cada sentido tem <b>a sua própria caixa</b> de repetição: saber ler <span class="ru">оше́йник</span> não garante lembrar dela a partir de "coleira".</p>
+        <p style="margin-bottom:10px">Palavra <b>nova</b> começa em russo → português (mais fácil); o sentido inverso entra depois do primeiro acerto.</p>
+        <p>Ao responder, o app <b>lê a palavra correta</b> em russo.</p>
+      </div>
+    </div>
+  </div>
+
+  </div>
+</div>
+
+<!-- ============ SITE: importar ============ -->
+<div id="site">
+  <div class="nav">
+    <div class="logo">Slovo</div>
+    <a href="#">Minhas listas</a><a href="#" class="on">Importar</a><a href="#">Progresso</a>
+    <div style="flex:1"></div>
+    <div style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600"><div style="width:34px;height:34px;border-radius:17px;background:var(--soft);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800">E</div>Eduardo</div>
+  </div>
+  <div class="wrap">
+    <div style="width:340px;display:flex;flex-direction:column;gap:16px">
+      <div class="panel">
+        <h2>1. Cole a tabela</h2>
+        <div class="sub">Copie do Google Docs ou do Word (com o título) e cole aqui.</div>
+        <div style="margin-top:14px;height:230px;border:1.5px dashed #B9C2F0;border-radius:14px;background:#FAFBFF;padding:12px;font-size:11.5px;color:#3A4060;line-height:1.55;overflow:hidden;font-family:ui-monospace,monospace" class="ru">
+          Animais e cuidados<br>Russo⇥Português⇥Frase do vídeo<br>живо́тное (ср) · gen. живо́тного; pl. живо́тные⇥animal (declina como adjetivo)⇥дома́шние живо́тные<br>корм (м) · gen. ко́рма⇥ração⇥сухо́й корм<br>кле́тка (ж) · gen. pl. кле́ток⇥gaiola⇥пти́ца в кле́тке<br>оше́йник (м) · gen. оше́йника⇥coleira⇥но́вый оше́йник…
+        </div>
+      </div>
+      <div class="panel">
+        <h2>2. Lista</h2>
+        <div class="sub">Detectada pelo título. Pode mudar.</div>
+        <div style="margin-top:12px;height:44px;border:1.5px solid var(--line);border-radius:12px;display:flex;align-items:center;padding:0 14px;font-weight:600">Animais e cuidados</div>
+        <div style="margin-top:10px;font-size:13px;color:var(--mut)">Idioma: <b style="color:var(--ink)">Russo</b> · lista nova</div>
+      </div>
+    </div>
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><h2>3. Confira a prévia</h2><div class="sub">O que fica entre parênteses ou depois de “·” vira nota e só aparece depois da resposta.</div></div>
+        <div style="display:flex;gap:8px"><span class="tag" style="background:var(--okbg);color:var(--ok)">11 prontas</span><span class="tag" style="background:#FFF1CC;color:#9A6B00">1 para revisar</span></div>
+      </div>
+      <div style="margin-top:14px;flex:1;overflow:hidden">
+      <table>
+        <tr><th style="width:34px"></th><th>Russo</th><th>Notas</th><th>Português</th><th>Notas</th><th>Frase do vídeo</th></tr>
+        <tr><td><div class="st" style="background:var(--ok)">✓</div></td><td class="w ru">живо́тное</td><td class="n ru">ср · gen. живо́тного; pl. живо́тные</td><td class="w">animal</td><td class="n">declina como adjetivo</td><td class="ru">дома́шние <b style="color:var(--blue)">живо́тные</b></td></tr>
+        <tr><td><div class="st" style="background:var(--ok)">✓</div></td><td class="w ru">корм</td><td class="n ru">м · gen. ко́рма</td><td class="w">ração</td><td class="n">—</td><td class="ru">сухо́й <b style="color:var(--blue)">корм</b></td></tr>
+        <tr><td><div class="st" style="background:var(--ok)">✓</div></td><td class="w ru">кле́тка</td><td class="n ru">ж · gen. pl. кле́ток</td><td class="w">gaiola</td><td class="n">—</td><td class="ru">пти́ца в <b style="color:var(--blue)">кле́тке</b></td></tr>
+        <tr><td><div class="st" style="background:var(--ok)">✓</div></td><td class="w ru">оше́йник</td><td class="n ru">м · gen. оше́йника</td><td class="w">coleira</td><td class="n">—</td><td class="ru">но́вый <b style="color:var(--blue)">оше́йник</b> для соба́ки</td></tr>
+        <tr><td><div class="st" style="background:var(--ok)">✓</div></td><td class="w ru">ветерина́р</td><td class="n ru">м</td><td class="w">veterinário</td><td class="n">—</td><td class="ru">к <b style="color:var(--blue)">ветерина́ру</b></td></tr>
+        <tr class="warn"><td><div class="st" style="background:#E0A400">!</div></td><td class="w ru">выгу́ливать</td><td class="n ru">несов.</td><td style="color:#9A6B00;font-weight:600">Falta a tradução <span style="display:inline-block;margin-left:6px;border:1.5px solid #E0A400;border-radius:8px;padding:2px 10px;background:#fff;color:#9A6B00">Digitar</span></td><td class="n">—</td><td class="ru"><b style="color:var(--blue)">выгу́ливать</b> соба́ку</td></tr>
+        <tr><td><div class="st" style="background:var(--ok)">✓</div></td><td class="w ru">корми́ть</td><td class="n ru">несов. · кормлю́, ко́рмишь</td><td class="w">alimentar</td><td class="n">dar comida</td><td class="ru"><b style="color:var(--blue)">корми́ть</b> ко́шку</td></tr>
+      </table>
+      <div style="padding:10px;font-size:13px;color:var(--mut)">+ 5 linhas</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid var(--line)">
+        <div style="font-size:13px;color:var(--mut)">Palavras repetidas são atualizadas, não duplicadas.</div>
+        <div style="display:flex;gap:10px"><div class="btn bs" style="height:48px;padding:0 20px;font-size:16px">Cancelar</div><div class="btn bp" style="height:48px;padding:0 24px;font-size:16px">Salvar 11 palavras</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="credit" style="padding:14px 0">Desenvolvido por Eduardo Garcia - 2026</div>
+</div>
+
+<script>
+const m=location.hash.slice(1)||'app';
+if(m==='app')document.getElementById('app').classList.add('on');else document.getElementById('site').classList.add('on');
+</script>
+</body>
+</html>

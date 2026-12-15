@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+:root{--bg:#F5F6FA;--blue:#2B44D6;--soft:#E8ECFF;--ink:#14182B;--mut:#6B7189;--line:#E3E6EF;--ok:#1E9E5A;--okbg:#E6F6EC;--err:#D93B3B;--errbg:#FDECEC}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:var(--ink);background:#DADDE6}
+.board{display:none;padding:40px 48px 48px;width:1346px}
+.board.on{display:block}
+.bh{display:flex;align-items:baseline;gap:16px;margin-bottom:28px}
+.bh h1{font-family:'Space Grotesk';font-size:34px}
+.bh p{color:var(--mut);font-size:18px}
+.row{display:flex;gap:40px}
+.cap{text-align:center;margin-top:14px;font-weight:600;color:#3A4060;font-size:16px}
+.phone{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;background:var(--bg);box-shadow:0 20px 50px rgba(20,24,43,.18);display:flex;flex-direction:column}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:14px;font-weight:600;flex-shrink:0}
+.credit{font-size:12px;color:var(--mut);text-align:center}
+svg{display:block}
+.btn{height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:18px}
+.bp{background:var(--blue);color:#fff}
+.bs{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.tabs{height:84px;border-top:1px solid var(--line);background:#fff;display:flex;justify-content:space-around;padding-top:10px;flex-shrink:0}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--mut)}
+.tab.on{color:var(--blue)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 24px 0}
+.logo{font-family:'Space Grotesk';font-weight:700;font-size:26px;letter-spacing:-.5px}
+.gear{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.ru{font-family:Inter;font-weight:800}
+.g{width:22px;height:22px}
+.floatL{position:absolute;font-weight:800;color:var(--blue);opacity:.12}
+
+/* ---- A ---- */
+.A .card{background:#fff;border:1px solid var(--line);border-radius:20px}
+.A .alt{background:#fff;border:1.5px solid var(--line);border-radius:16px;height:60px;display:flex;align-items:center;gap:14px;padding:0 16px;font-size:19px;font-weight:600}
+.A .alt b{width:30px;height:30px;border-radius:9px;background:var(--soft);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:14px}
+.A .alt.ok{border-color:var(--ok);background:var(--okbg)} .A .alt.ok b{background:var(--ok);color:#fff}
+.A .alt.err{border-color:var(--err);background:var(--errbg)} .A .alt.err b{background:var(--err);color:#fff}
+
+/* ---- B ---- */
+.B .phone{background:#fff}
+.B .alt{height:62px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:20px;font-weight:500;padding:0 4px}
+.B .alt.ok{color:var(--ok);font-weight:700} .B .alt.err{color:var(--err);font-weight:700;text-decoration:line-through}
+.B .tabs{border-top:1px solid var(--line)}
+
+/* ---- C ---- */
+.C .band{background:var(--blue);color:#fff;border-radius:0 0 32px 32px}
+.C .alt{background:#fff;border-radius:999px;height:56px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:600;box-shadow:0 2px 0 var(--line);border:1.5px solid var(--line)}
+.C .alt.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.C .alt.err{background:var(--err);color:#fff;border-color:var(--err)}
+</style>
+<link rel="stylesheet" href="vivid.css">
+</head>
+<body>
+
+<!-- reusable icons as templates (inlined below) -->
+
+<!-- ================= MODELO A ================= -->
+<div class="board A" id="a">
+  <div class="bh"><h1>Modelo A · Cartões</h1><p>Versão colorida: cartões azuis, amarelo de destaque, letras A–E.</p></div>
+  <div class="row">
+  <!-- Boas-vindas -->
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="floatL ru" style="font-size:90px;top:90px;left:30px;transform:rotate(-12deg)">Ж</div>
+    <div class="floatL ru" style="font-size:70px;top:150px;right:40px;transform:rotate(10deg)">Я</div>
+    <div class="floatL ru" style="font-size:60px;top:520px;left:50px;transform:rotate(8deg)">Щ</div>
+    <div class="floatL ru" style="font-size:80px;top:470px;right:30px;transform:rotate(-8deg)">Ы</div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 32px;text-align:center">
+      <div style="width:96px;height:96px;border-radius:28px;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-size:56px" class="ru">С</div>
+      <div class="logo" style="font-size:44px;margin-top:22px">Slovo</div>
+      <div class="ru" style="color:var(--blue);font-weight:600;font-size:16px;margin-top:2px">слово · palavra</div>
+      <p style="font-size:20px;font-weight:600;margin-top:26px;line-height:1.35">Uma palavra por vez, para sempre.</p>
+      <p style="font-size:16px;color:var(--mut);margin-top:6px">One word at a time, for good.</p>
+    </div>
+    <div style="padding:0 24px 20px;display:flex;flex-direction:column;gap:12px">
+      <div class="btn bp"><svg width="22" height="22" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#fff"/><text x="24" y="32" text-anchor="middle" font-size="24" font-weight="800" fill="#2B44D6" font-family="Inter">G</text></svg>Entrar com Google</div>
+      <div class="btn bs">Continuar sem conta</div>
+      <div class="credit" style="margin-top:8px">Desenvolvido por Eduardo Garcia - 2026</div>
+    </div>
+  </div><div class="cap">Boas-vindas</div></div>
+
+  <!-- Início -->
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="top"><div class="logo">Slovo</div><div class="gear" style="background:#fff;border:1px solid var(--line)"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="#14182B" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div></div>
+    <div style="flex:1;padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+      <div class="card mot" style="padding:18px 20px">
+        <div class="ru" style="font-size:17px;color:var(--blue)">Повторе́ние — мать уче́ния.</div>
+        <div style="font-size:15px;color:#3A4060;margin-top:4px">A repetição é a mãe do aprendizado.</div>
+      </div>
+      <div class="card hero" style="padding:22px 20px">
+        <div style="font-size:15px;color:var(--mut);font-weight:600">Sessão de hoje</div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px"><span style="font-size:64px;font-weight:800;letter-spacing:-2px">15</span><span style="font-size:20px;font-weight:600">perguntas</span></div>
+        <div style="display:flex;gap:8px;margin-top:6px;font-size:14px;font-weight:600">
+          <span style="background:var(--errbg);color:var(--err);padding:6px 10px;border-radius:8px">3 erradas</span>
+          <span style="background:var(--soft);color:var(--blue);padding:6px 10px;border-radius:8px">7 revisão</span>
+          <span style="background:#F0F1F5;color:#3A4060;padding:6px 10px;border-radius:8px">5 novas</span>
+        </div>
+        <div class="btn bp" style="margin-top:18px">Começar</div>
+      </div>
+      <div style="display:flex;gap:14px">
+        <div class="card stat1" style="flex:1;padding:16px"><div style="font-size:30px;font-weight:800">6</div><div style="font-size:14px;color:var(--mut);font-weight:600">dias seguidos</div></div>
+        <div class="card stat2" style="flex:1;padding:16px"><div style="font-size:30px;font-weight:800">128</div><div style="font-size:14px;color:var(--mut);font-weight:600">palavras dominadas</div></div>
+      </div>
+      <div style="font-size:14px;color:var(--mut);text-align:center">Lembrete: diário às 19:00</div>
+    </div>
+    <div class="tabs">
+      <div class="tab on"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>Estudar</div>
+      <div class="tab"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Palavras</div>
+      <div class="tab"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progresso</div>
+    </div>
+  </div><div class="cap">Início (Estudar)</div></div>
+
+  <!-- Pergunta -->
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div style="display:flex;align-items:center;gap:14px;padding:8px 24px 0">
+      <span style="font-size:26px;color:var(--mut)">×</span>
+      <div style="flex:1;height:8px;border-radius:9px;background:#E3E6EF"><div style="width:40%;height:100%;border-radius:9px;background:var(--blue)"></div></div>
+      <span style="font-weight:700;font-size:15px">6/15</span>
+    </div>
+    <div style="padding:14px 20px 0">
+      <div class="card hero" style="padding:16px 20px;text-align:center">
+        <div style="font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.5px">ANIMAIS E CUIDADOS</div>
+        <div class="ru" style="font-size:46px;margin:4px 0 10px;letter-spacing:-1px">живо́тное</div>
+        <div style="display:flex;gap:10px;justify-content:center">
+          <div style="height:40px;padding:0 14px;border-radius:12px;background:var(--soft);color:var(--blue);display:flex;align-items:center;gap:8px;font-weight:700"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Ouvir</div>
+          <div style="height:40px;padding:0 14px;border-radius:12px;background:var(--soft);color:var(--blue);display:flex;align-items:center;font-weight:700">Devagar</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:12px 20px 0;display:flex;flex-direction:column;gap:8px">
+      <div class="alt" style="height:50px"><b>A</b>gaiola</div>
+      <div class="alt ok" style="height:50px"><b>B</b>animal</div>
+      <div class="alt" style="height:50px"><b>C</b>veterinário</div>
+      <div class="alt" style="height:50px"><b>D</b>ração</div>
+      <div class="alt" style="height:50px"><b>E</b>coleira</div>
+    </div>
+    <div style="padding:12px 20px 0">
+      <div class="card frase" style="padding:14px 16px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.5px">FRASE DO VÍDEO</span><span style="color:var(--blue)"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></span></div>
+        <div class="ru" style="font-size:22px;font-weight:600;margin-top:4px">дома́шние <span style="color:var(--blue);font-weight:800;border-bottom:2px solid var(--blue)">живо́тные</span></div>
+        <div style="font-size:13px;color:var(--mut);margin-top:6px;line-height:1.4">ср · gen. живо́тного · pl. живо́тные<br>declina como adjetivo</div>
+      </div>
+    </div>
+    <div style="flex:1"></div>
+    <div style="padding:0 20px 26px"><div class="btn bp">Próxima</div></div>
+  </div><div class="cap">Pergunta (após escolher)</div></div>
+  </div>
+</div>
+
+<!-- ================= MODELO B ================= -->
+<div class="board B" id="b">
+  <div class="bh"><h1>Modelo B · Minimalista</h1><p>Fundo branco, sem cartões, palavra enorme, alternativas em linhas.</p></div>
+  <div class="row">
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 36px">
+      <div class="ru" style="font-size:22px;color:var(--blue);font-weight:600">сло́во</div>
+      <div class="logo" style="font-size:64px;letter-spacing:-2px;line-height:1">Slovo</div>
+      <div style="width:56px;height:4px;background:var(--blue);border-radius:4px;margin:26px 0"></div>
+      <p style="font-size:24px;font-weight:600;line-height:1.3">Uma palavra por vez,<br>para sempre.</p>
+      <p style="font-size:17px;color:var(--mut);margin-top:8px">One word at a time, for good.</p>
+      <div class="ru" style="margin-top:44px;font-size:28px;color:#C9CEDF;letter-spacing:10px">А Б В Г Д Ж</div>
+    </div>
+    <div style="padding:0 28px 20px;display:flex;flex-direction:column;gap:12px">
+      <div class="btn bp">Entrar com Google</div>
+      <div class="btn" style="color:var(--blue)">Continuar sem conta</div>
+      <div class="credit">Desenvolvido por Eduardo Garcia - 2026</div>
+    </div>
+  </div><div class="cap">Boas-vindas</div></div>
+
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="top"><div class="logo">Slovo</div><div class="gear"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="#14182B" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></div></div>
+    <div style="flex:1;padding:30px 28px 0;display:flex;flex-direction:column">
+      <div style="font-size:16px;color:var(--mut)">Hoje</div>
+      <div style="font-size:120px;font-weight:800;letter-spacing:-6px;line-height:1">15</div>
+      <div style="font-size:22px;font-weight:600">palavras para estudar</div>
+      <div style="margin-top:22px;border-top:1px solid var(--line)">
+        <div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);font-size:17px"><span>Erradas</span><b style="color:var(--err)">3</b></div>
+        <div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);font-size:17px"><span>Para revisar</span><b>7</b></div>
+        <div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);font-size:17px"><span>Novas</span><b>5</b></div>
+      </div>
+      <div style="margin-top:22px;font-size:15px;color:var(--mut);line-height:1.5"><span class="ru" style="color:var(--ink);font-weight:600">Повторе́ние — мать уче́ния.</span><br>A repetição é a mãe do aprendizado.</div>
+      <div style="flex:1"></div>
+      <div class="btn bp" style="margin-bottom:16px">Começar</div>
+    </div>
+    <div class="tabs" style="border-top:none">
+      <div class="tab on"><span style="font-size:15px">Estudar</span><span style="width:6px;height:6px;border-radius:3px;background:var(--blue)"></span></div>
+      <div class="tab"><span style="font-size:15px">Palavras</span></div>
+      <div class="tab"><span style="font-size:15px">Progresso</span></div>
+    </div>
+  </div><div class="cap">Início (Estudar)</div></div>
+
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 28px 0;font-size:15px;color:var(--mut);font-weight:600"><span>Animais e cuidados</span><span>6 / 15</span></div>
+    <div style="margin:10px 28px 0;height:3px;background:#EEF0F5"><div style="width:40%;height:100%;background:var(--blue)"></div></div>
+    <div style="padding:26px 28px 0;text-align:center">
+      <div class="ru" style="font-size:54px;letter-spacing:-2px">живо́тное</div>
+      <div style="display:flex;gap:26px;justify-content:center;margin-top:8px;color:var(--blue);font-weight:700;font-size:16px">
+        <span style="display:flex;align-items:center;gap:6px"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Ouvir</span><span>Devagar</span>
+      </div>
+    </div>
+    <div style="padding:20px 28px 0"><div style="border-top:1px solid var(--line)">
+      <div class="alt" style="height:52px">gaiola</div>
+      <div class="alt ok" style="height:52px">animal <span>✓</span></div>
+      <div class="alt" style="height:52px">veterinário</div>
+      <div class="alt" style="height:52px">ração</div>
+      <div class="alt" style="height:52px">coleira</div>
+    </div></div>
+    <div style="padding:20px 28px 0">
+      <div style="border-left:3px solid var(--blue);padding:2px 0 2px 14px">
+        <div style="display:flex;align-items:center;gap:10px"><span class="ru" style="font-size:24px;font-weight:600">дома́шние <span style="color:var(--blue);font-weight:800">живо́тные</span></span><span style="color:var(--blue)"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></span></div>
+        <div style="font-size:13px;color:var(--mut);margin-top:6px;line-height:1.4">ср · gen. живо́тного · pl. живо́тные<br>declina como adjetivo</div>
+      </div>
+    </div>
+    <div style="flex:1"></div>
+    <div style="padding:0 28px 26px"><div class="btn bp">Próxima</div></div>
+  </div><div class="cap">Pergunta (após escolher)</div></div>
+  </div>
+</div>
+
+<!-- ================= MODELO C ================= -->
+<div class="board C" id="c">
+  <div class="bh"><h1>Modelo C · Faixa azul</h1><p>Topo azul com a palavra em destaque, alternativas em pílulas.</p></div>
+  <div class="row">
+  <div><div class="phone" style="background:var(--blue);color:#fff">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="ru" style="position:absolute;font-size:150px;opacity:.08;top:70px;left:-10px">Жд</div>
+    <div class="ru" style="position:absolute;font-size:150px;opacity:.08;top:430px;right:-20px">Яы</div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 32px">
+      <div class="logo" style="font-size:56px">Slovo</div>
+      <div class="ru" style="opacity:.75;font-size:17px;margin-top:4px">сло́во · palavra · word</div>
+      <p style="font-size:21px;font-weight:600;margin-top:30px">Uma palavra por vez, para sempre.</p>
+      <p style="font-size:16px;opacity:.75;margin-top:6px">One word at a time, for good.</p>
+    </div>
+    <div style="padding:0 24px 20px;display:flex;flex-direction:column;gap:12px">
+      <div class="btn" style="background:#fff;color:var(--blue);border-radius:999px">Entrar com Google</div>
+      <div class="btn" style="border:1.5px solid rgba(255,255,255,.5);color:#fff;border-radius:999px">Continuar sem conta</div>
+      <div class="credit" style="color:rgba(255,255,255,.7);margin-top:6px">Desenvolvido por Eduardo Garcia - 2026</div>
+    </div>
+  </div><div class="cap">Boas-vindas</div></div>
+
+  <div><div class="phone">
+    <div class="band" style="padding-bottom:26px">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top"><div class="logo">Slovo</div><div class="gear" style="background:rgba(255,255,255,.15)"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></div></div>
+      <div style="text-align:center;margin-top:18px">
+        <div style="width:150px;height:150px;border-radius:75px;border:8px solid rgba(255,255,255,.2);border-top-color:#fff;border-right-color:#fff;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div style="font-size:52px;font-weight:800;line-height:1">15</div><div style="font-size:13px;opacity:.8">para hoje</div>
+        </div>
+        <div style="margin-top:14px;font-size:15px;opacity:.9">6 dias seguidos · 128 dominadas</div>
+      </div>
+    </div>
+    <div style="flex:1;padding:20px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:10px">
+        <div style="flex:1;background:#fff;border-radius:18px;padding:14px;text-align:center;border:1px solid var(--line)"><div style="font-size:28px;font-weight:800;color:var(--err)">3</div><div style="font-size:13px;color:var(--mut);font-weight:600">erradas</div></div>
+        <div style="flex:1;background:#fff;border-radius:18px;padding:14px;text-align:center;border:1px solid var(--line)"><div style="font-size:28px;font-weight:800">7</div><div style="font-size:13px;color:var(--mut);font-weight:600">revisão</div></div>
+        <div style="flex:1;background:#fff;border-radius:18px;padding:14px;text-align:center;border:1px solid var(--line)"><div style="font-size:28px;font-weight:800">5</div><div style="font-size:13px;color:var(--mut);font-weight:600">novas</div></div>
+      </div>
+      <div style="background:#fff;border-radius:18px;padding:14px 16px;border:1px solid var(--line)">
+        <div class="ru" style="font-size:16px">Повторе́ние — мать уче́ния.</div>
+        <div style="font-size:14px;color:var(--mut);margin-top:2px">A repetição é a mãe do aprendizado.</div>
+      </div>
+      <div style="flex:1"></div>
+      <div class="btn bp" style="border-radius:999px">Começar</div>
+    </div>
+    <div class="tabs">
+      <div class="tab on"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>Estudar</div>
+      <div class="tab"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Palavras</div>
+      <div class="tab"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progresso</div>
+    </div>
+  </div><div class="cap">Início (Estudar)</div></div>
+
+  <div><div class="phone">
+    <div class="band" style="padding-bottom:22px">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div style="display:flex;align-items:center;gap:14px;padding:6px 24px 0">
+        <span style="font-size:26px;opacity:.8">×</span>
+        <div style="flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.25)"><div style="width:40%;height:100%;border-radius:9px;background:#fff"></div></div>
+        <span style="font-weight:700;font-size:15px">6/15</span>
+      </div>
+      <div style="text-align:center;margin-top:16px">
+        <div style="font-size:12px;font-weight:700;opacity:.75;letter-spacing:.5px">ANIMAIS E CUIDADOS</div>
+        <div class="ru" style="font-size:50px;margin:4px 0 12px;letter-spacing:-1px">живо́тное</div>
+        <div style="display:flex;gap:10px;justify-content:center">
+          <div style="width:46px;height:46px;border-radius:23px;background:#fff;color:var(--blue);display:flex;align-items:center;justify-content:center"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></div>
+          <div style="height:46px;padding:0 18px;border-radius:23px;background:rgba(255,255,255,.15);display:flex;align-items:center;font-weight:700">Devagar</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:16px 24px 0;display:flex;flex-direction:column;gap:8px">
+      <div class="alt" style="height:48px">gaiola</div>
+      <div class="alt ok" style="height:48px">animal</div>
+      <div class="alt" style="height:48px">veterinário</div>
+      <div class="alt" style="height:48px">ração</div>
+      <div class="alt" style="height:48px">coleira</div>
+    </div>
+    <div style="padding:12px 24px 0">
+      <div style="background:var(--soft);border-radius:20px;padding:14px 18px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.5px">FRASE DO VÍDEO</span><span style="color:var(--blue)"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></span></div>
+        <div class="ru" style="font-size:22px;font-weight:600;margin-top:2px">дома́шние <span style="color:var(--blue);font-weight:800">живо́тные</span></div>
+        <div style="font-size:13px;color:#3A4060;margin-top:6px;line-height:1.4">ср · gen. живо́тного · pl. живо́тные<br>declina como adjetivo</div>
+      </div>
+    </div>
+    <div style="flex:1"></div>
+    <div style="padding:0 24px 26px"><div class="btn" style="background:var(--ink);color:#fff;border-radius:999px">Próxima</div></div>
+  </div><div class="cap">Pergunta (após escolher)</div></div>
+  </div>
+</div>
+
+<script>document.getElementById(location.hash.slice(1)||'a').classList.add('on')</script>
+</body>
+</html>

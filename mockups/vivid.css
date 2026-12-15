@@ -1,0 +1,38 @@
+/* Modelo A — versão mais colorida */
+.A .phone{background:#E6EBFF}
+.A .alt{border:2px solid #C9D3FF;box-shadow:0 2px 0 #C9D3FF}
+.A .alt b{background:var(--blue);color:#fff}
+.A .alt.ok{background:#C8F0D6;border-color:#14904F;box-shadow:0 2px 0 #14904F;color:#0B5E33}
+.A .alt.ok b{background:#14904F}
+.A .alt.err{background:#FFD3D3;border-color:#D32F2F;box-shadow:0 2px 0 #D32F2F;color:#8E1616}
+.A .alt.err b{background:#D32F2F}
+.A .card{border:2px solid #C9D3FF}
+.hero{background:linear-gradient(160deg,#3550F0,#2236B8)!important;border:none!important;color:#fff;box-shadow:0 10px 24px rgba(43,68,214,.35)}
+.hero [style*="color:var(--blue)"]{color:#FFD84D!important}
+.hero [style*="color:var(--mut)"]{color:rgba(255,255,255,.85)!important}
+.hero [style*="background:var(--soft)"]{background:rgba(255,255,255,.2)!important;color:#fff!important}
+.hero [style*="background:#F0F1F5"]{background:rgba(255,255,255,.2)!important;color:#fff!important}
+.hero [style*="background:var(--errbg)"]{background:#FF6B6B!important;color:#fff!important}
+.hero .bp{background:#FFD84D;color:#14182B}
+.frase{background:#D6DEFF!important;border:2px solid var(--blue)!important}
+.A .tabs{background:#fff}
+.A .tab.on{background:var(--soft);border-radius:14px;padding:4px 18px;height:56px}
+.A .floatL{opacity:.35!important}
+.stat1{background:#FFF3C4!important;border-color:#F2C94C!important}
+.stat2{background:#D3F5E0!important;border-color:#5CC98A!important}
+.mot{background:var(--blue)!important;border-color:var(--blue)!important}
+.mot div{color:#fff!important}
+/* site */
+#site{background:#E6EBFF!important}
+#site .nav{background:var(--blue);border:none}
+#site .nav .logo{color:#fff}
+#site .nav a{color:rgba(255,255,255,.75)}
+#site .nav a.on{color:#fff;box-shadow:inset 0 -4px 0 #FFD84D}
+#site .nav [style*="font-weight:600"]{color:#fff}
+#site .panel{border:2px solid #C9D3FF}
+#site th{background:var(--blue);color:#fff;border:none}
+#site th:first-child{border-radius:10px 0 0 10px}#site th:last-child{border-radius:0 10px 10px 0}
+#site tr:nth-child(odd):not(.warn) td{background:#F3F5FF}
+#site tr.warn td{background:#FFE9A8}
+#site h2{color:var(--blue)}
+#site .st[style*="--ok"]{background:#14904F!important}
