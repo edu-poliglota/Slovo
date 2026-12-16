@@ -24,25 +24,42 @@ export function dayKey(d: Date): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+/** Quanto cada intervalo pode variar para as revisões não vencerem todas no mesmo dia (±15%). */
+export const JITTER = 0.15;
+
+/** Caixa depois de um erro: desce 2 (caixa 6 → 4); quem estava na 1 ou na 2 volta para a 1. */
+export const boxAfterWrong = (box: number) => Math.max(1, box - 2);
+
+/** Dias até a próxima revisão na caixa `box`, variando ±15% a partir da caixa 2 (arredondado, mínimo 1). */
+export function intervalDays(box: number, rnd: () => number = Math.random): number {
+  const days = INTERVAL_DAYS[box];
+  if (box < 2) return days;
+  return Math.max(1, Math.round(days * (1 - JITTER + rnd() * 2 * JITTER)));
+}
+
 /**
  * Registra uma resposta.
- * - Acertou: sobe uma caixa e volta em INTERVAL_DAYS.
- * - Errou: volta para a caixa 1 e fica para hoje mesmo.
- * - `retry` = segunda tentativa na mesma sessão depois de errar: acertar só confirma a caixa 1 (volta amanhã).
+ * - Acertou: sobe uma caixa e volta em INTERVAL_DAYS (±15%).
+ * - Errou: desce 2 caixas (mínimo 1) e fica para hoje mesmo.
+ * - `retry` = segunda tentativa na mesma sessão depois de errar: acertar mantém a caixa atual e volta amanhã.
  */
-export function answer(prev: Review | undefined, wordId: string, dir: Direction, correct: boolean, now = new Date(), retry = false): Review {
+export function answer(prev: Review | undefined, wordId: string, dir: Direction, correct: boolean, now = new Date(), retry = false, rnd: () => number = Math.random): Review {
   const base: Review = prev ?? {
     word_id: wordId, direction: dir, box: 0, due_at: now.toISOString(),
     correct: 0, wrong: 0, last_answer_at: null, last_wrong_at: null,
   };
   const iso = now.toISOString();
   if (!correct) {
-    return { ...base, box: 1, due_at: iso, wrong: base.wrong + 1, last_answer_at: iso, last_wrong_at: iso };
+    return { ...base, box: boxAfterWrong(base.box), due_at: iso, wrong: base.wrong + 1, last_answer_at: iso, last_wrong_at: iso };
   }
-  const box = retry ? 1 : Math.min(MAX_BOX, base.box + 1);
-  const due = new Date(now.getTime() + INTERVAL_DAYS[box] * DAY);
+  const box = retry ? Math.max(1, base.box) : Math.min(MAX_BOX, base.box + 1);
+  const days = retry ? 1 : intervalDays(box, rnd);
+  const due = new Date(now.getTime() + days * DAY);
   return { ...base, box, due_at: due.toISOString(), correct: base.correct + 1, last_answer_at: iso };
 }
+
+/** A última resposta desta carta foi um erro (ainda não corrigido). */
+export const lastWasWrong = (r: Review) => !!r.last_wrong_at && r.last_wrong_at === r.last_answer_at;
 
 export type ItemKind = 'erro' | 'revisao' | 'nova';
 export interface SessionItem {
@@ -80,7 +97,7 @@ export function buildSession(words: Word[], reviews: Map<string, Review>, now = 
       }
       const t = Date.parse(r.due_at);
       if (t > limit) continue;
-      if (r.box === 1 && r.last_wrong_at) errs.push({ word: w, dir, kind: 'erro', t });
+      if (lastWasWrong(r)) errs.push({ word: w, dir, kind: 'erro', t });
       else due.push({ word: w, dir, kind: 'revisao', t });
     }
   }

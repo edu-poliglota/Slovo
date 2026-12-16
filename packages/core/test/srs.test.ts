@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { answer, buildOptions, buildSession, reviewKey, streak, progressStats, repeatedErrors } from '../src/srs.ts';
+import { answer, intervalDays, boxAfterWrong, buildOptions, buildSession, reviewKey, streak, progressStats, repeatedErrors } from '../src/srs.ts';
 import { parseText, splitRussian } from '../src/importTable.ts';
 import type { Review, Word } from '../src/types.ts';
 
@@ -15,7 +15,7 @@ test('palavras novas: no máximo maxNew, em russo → português', () => {
   assert.equal(s[0].word.id, 'w0');
 });
 
-test('acertar sobe de caixa; errar volta para a 1 e fica para hoje', () => {
+test('acertar sobe de caixa; errar na caixa 2 volta para a 1 e fica para hoje', () => {
   let r = answer(undefined, 'w0', 'ru_pt', true, now);
   assert.equal(r.box, 1);
   assert.equal(new Date(r.due_at).getDate(), 16);
@@ -26,7 +26,42 @@ test('acertar sobe de caixa; errar volta para a 1 e fica para hoje', () => {
   assert.equal(r.wrong, 1);
   assert.equal(r.due_at, now.toISOString());
   const again = answer(r, 'w0', 'ru_pt', true, now, true);
-  assert.equal(again.box, 1, 'segunda tentativa na sessão não sobe além da caixa 1');
+  assert.equal(again.box, 1, 'segunda tentativa na sessão não sobe de caixa');
+});
+
+const at = (box: number): Review => ({ word_id: 'w0', direction: 'ru_pt', box, due_at: now.toISOString(), correct: box, wrong: 0, last_answer_at: '2026-11-01T10:00:00.000Z', last_wrong_at: null });
+
+test('errar desce 2 caixas: 6 → 4, 5 → 3, 3 → 1, 2 → 1, 1 → 1', () => {
+  assert.deepEqual([6, 5, 4, 3, 2, 1, 0].map(boxAfterWrong), [4, 3, 2, 1, 1, 1, 1]);
+  const r = answer(at(6), 'w0', 'ru_pt', false, now);
+  assert.equal(r.box, 4);
+  assert.equal(r.due_at, now.toISOString(), 'fica para hoje');
+  const again = answer(r, 'w0', 'ru_pt', true, now, true);
+  assert.equal(again.box, 4, 'acertar na segunda tentativa mantém a caixa 4');
+  assert.equal(new Date(again.due_at).getDate(), 16, 'e volta amanhã');
+});
+
+test('palavra da caixa alta errada vem como erro na sessão seguinte', () => {
+  const m = new Map<string, Review>([[reviewKey('w3', 'ru_pt'), answer(at(6), 'w3', 'ru_pt', false, now)]]);
+  const s = buildSession(words, m, now, { size: 15, maxNew: 0 });
+  assert.equal(s[0].word.id, 'w3');
+  assert.equal(s[0].kind, 'erro');
+  const fixed = new Map<string, Review>([[reviewKey('w3', 'ru_pt'), answer(m.get(reviewKey('w3', 'ru_pt')), 'w3', 'ru_pt', true, now, true)]]);
+  assert.ok(!buildSession(words, fixed, now, { size: 15, maxNew: 0 }).some((i) => i.dir === 'ru_pt'), 'corrigida, só volta amanhã');
+});
+
+test('intervalos variam ±15% (7 dias vira 6 a 8), caixa 1 sempre 1 dia', () => {
+  assert.equal(intervalDays(4, () => 0), 6);
+  assert.equal(intervalDays(4, () => 0.5), 7);
+  assert.equal(intervalDays(4, () => 0.999), 8);
+  assert.equal(intervalDays(6, () => 0), 26);
+  assert.equal(intervalDays(6, () => 0.999), 34);
+  assert.equal(intervalDays(1, () => 0), 1);
+  const r = answer(at(3), 'w0', 'ru_pt', true, now, false, () => 0);
+  assert.equal(r.box, 4);
+  assert.equal(new Date(r.due_at).getDate(), 21, '15/12 + 6 dias');
+  const spread = new Set(Array.from({ length: 200 }, () => intervalDays(5)));
+  assert.ok(spread.size >= 4, 'as revisões se espalham por vários dias');
 });
 
 test('erros vêm primeiro e o sentido inverso entra depois do primeiro acerto', () => {
