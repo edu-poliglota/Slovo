@@ -1,4 +1,4 @@
-import { APP_VERSION, colors as c, RELEASES } from '@slovo/core';
+import { APP_VERSION, colors as c, RELEASES, SITE_URL } from '@slovo/core';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
@@ -183,12 +183,14 @@ export default function Ajustes() {
             <Text style={st.p}>
               {store.sync === 'syncing' ? 'Sincronizando…' : store.pending ? `${store.pending} respostas esperando internet.` : 'Tudo sincronizado.'}
             </Text>
+            <Btn kind="white" label="Abrir o site" onPress={() => void Linking.openURL(SITE_URL)} />
             <Btn kind="white" label="Sair" onPress={() => void signOut()} />
           </>
         ) : cloudConfigured ? (
           <>
             <Text style={st.p}>Sem conta, tudo fica só neste celular. Entrando com Google, as listas do site aparecem aqui e o que você já fez vai junto para a conta.</Text>
             <Btn label={busy ? 'Abrindo o Google…' : 'Entrar com Google'} onPress={login} disabled={busy} icon={busy ? <ActivityIndicator color="#fff" /> : undefined} />
+            <Btn kind="white" label="Abrir o site" onPress={() => void Linking.openURL(SITE_URL)} />
           </>
         ) : (
           <Text style={st.p}>Os dados ficam só neste celular. O login com Google chega em breve.</Text>

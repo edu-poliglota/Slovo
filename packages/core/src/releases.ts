@@ -1,6 +1,15 @@
 /** Notas das versões (mais recente primeiro). */
 export const RELEASES: { version: string; date: string; features: string[]; improvements: string[]; fixes: string[] }[] = [
   {
+    version: '1.0.1', date: '2026-12-16',
+    features: [
+      'Entrar com Google: as listas do site aparecem no app e o progresso volta para o site',
+      'Botão "Abrir o site" nos Ajustes, para importar listas',
+    ],
+    improvements: [],
+    fixes: [],
+  },
+  {
     version: '1.0.0', date: '2026-12-15',
     features: [
       'Perguntas com 5 alternativas nos dois sentidos: russo → português e português → russo',

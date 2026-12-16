@@ -1,7 +1,7 @@
 // O URL nativo do React Native não aceita mudar o protocolo, e o supabase-js faz isso ao iniciar.
 import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@slovo/core';
+import { SITE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@slovo/core';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
@@ -19,7 +19,8 @@ export function getSupabase(): SupabaseClient {
   if (client) return client;
   if (!cloudConfigured) throw new Error('Login ainda não configurado');
   const c = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { storage: AsyncStorage, flowType: 'pkce', autoRefreshToken: true, persistSession: true, detectSessionInUrl: Platform.OS === 'web' },
+    global: { fetch: keyFetch },
+    auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
   });
   AppState.addEventListener('change', (s) => {
     if (s === 'active') c.auth.startAutoRefresh();
@@ -29,21 +30,29 @@ export function getSupabase(): SupabaseClient {
   return c;
 }
 
-/** Login com Google (PKCE) no navegador do sistema; volta pelo link slovo://auth/callback. */
+/** A chave publicável nova não é um JWT: vai só no cabeçalho apikey, como faz o site. */
+const keyFetch: typeof fetch = (input, init) => {
+  const headers = new Headers(init?.headers);
+  if (headers.get('Authorization') === `Bearer ${SUPABASE_PUBLISHABLE_KEY}`) headers.delete('Authorization');
+  headers.set('apikey', SUPABASE_PUBLISHABLE_KEY);
+  return fetch(input, { ...init, headers });
+};
+
+/**
+ * Login com Google pelo site: o Lovable cuida do Google, e a página /app-login
+ * devolve a sessão ao app pelo link slovo://auth/callback.
+ */
 export async function signInWithGoogle(): Promise<boolean> {
-  const redirectTo = Linking.createURL('auth/callback');
+  const redirectTo = 'slovo://auth/callback';
   const supabase = getSupabase();
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo, skipBrowserRedirect: Platform.OS !== 'web' },
-  });
-  if (error) throw error;
-  if (Platform.OS === 'web') return false;
-  const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  if (Platform.OS === 'web') throw new Error('Use o site para entrar no navegador');
+  const res = await WebBrowser.openAuthSessionAsync(`${SITE_URL}/app-login`, redirectTo);
   if (res.type !== 'success') return false;
-  const code = Linking.parse(res.url).queryParams?.code;
-  if (typeof code !== 'string') throw new Error('Login cancelado');
-  const { error: e2 } = await supabase.auth.exchangeCodeForSession(code);
-  if (e2) throw e2;
+  const params = Linking.parse(res.url).queryParams ?? {};
+  const access_token = params.access_token;
+  const refresh_token = params.refresh_token;
+  if (typeof access_token !== 'string' || typeof refresh_token !== 'string') throw new Error('Login cancelado');
+  const { error } = await supabase.auth.setSession({ access_token, refresh_token });
+  if (error) throw error;
   return true;
 }
