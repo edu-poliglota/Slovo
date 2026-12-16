@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="vivid.css">
+<style>
+.board{width:auto}
+#app .row{gap:40px}
+/* site */
+#site{display:none;width:1280px;height:800px;background:var(--bg);font-family:Inter}
+#site.on{display:flex;flex-direction:column}
+.nav{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 32px;gap:36px}
+.nav .logo{font-size:24px}
+.nav a{font-weight:600;color:var(--mut);font-size:15px;text-decoration:none;height:64px;display:flex;align-items:center}
+.nav a.on{color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
+.wrap{flex:1;display:flex;gap:24px;padding:24px 32px 0;min-height:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
+h2{font-family:'Space Grotesk';font-size:22px;margin-bottom:4px}
+.sub{color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.3px;padding:9px 10px;border-bottom:1px solid var(--line);text-transform:uppercase}
+td{padding:10px;border-bottom:1px solid #EEF0F5;vertical-align:top}
+td.w{font-weight:700;font-size:15px}
+td.n{color:var(--mut);font-size:12.5px;font-weight:500}
+td.ru:not(.w){font-weight:500}
+.st{width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
+tr.warn td{background:#FFF8E6}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}
+.ru,.ru *{font-family:"Noto Sans",Inter,sans-serif!important}
+</style>
+</head>
+<body>
+<div class="board A on" id="app">
+  <div class="bh"><h1>Modelo A · Complete a frase</h1><p>Nova pergunta para palavras já firmes (caixas 4 a 6).</p></div>
+  <div class="row">
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div style="display:flex;align-items:center;gap:14px;padding:8px 24px 0">
+      <span style="font-size:26px;color:var(--mut)">×</span>
+      <div style="flex:1;height:8px;border-radius:9px;background:#E3E6EF"><div style="width:60%;height:100%;border-radius:9px;background:var(--blue)"></div></div>
+      <span style="font-weight:700;font-size:15px">9/15</span>
+    </div>
+    <div style="padding:14px 20px 0">
+      <div class="card hero" style="padding:20px;text-align:center">
+        <div style="font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.5px">COMPLETE A FRASE DO VÍDEO</div>
+        <div class="ru" style="font-size:30px;font-weight:700;margin:12px 0 10px;line-height:1.35">пти́ца в <span style="display:inline-block;width:110px;border-bottom:3px solid #FFD84D;vertical-align:-4px"></span></div>
+        <div style="display:inline-block;font-size:14px;font-weight:600;padding:5px 12px;border-radius:9px;background:var(--soft);color:var(--blue)">gaiola</div>
+      </div>
+    </div>
+    <div style="padding:14px 20px 0;display:flex;flex-direction:column;gap:9px">
+      <div class="alt ru" style="height:56px;font-weight:600"><b>A</b>кле́тке</div>
+      <div class="alt ru" style="height:56px;font-weight:600"><b>B</b>кле́тка</div>
+      <div class="alt ru" style="height:56px;font-weight:600"><b>C</b>оше́йник</div>
+      <div class="alt ru" style="height:56px;font-weight:600"><b>D</b>ветерина́ру</div>
+      <div class="alt ru" style="height:56px;font-weight:600"><b>E</b>живо́тные</div>
+    </div>
+    <div style="flex:1"></div>
+    <div style="padding:0 20px 26px">
+      <div style="font-size:14px;color:var(--mut);text-align:center;margin-bottom:10px">Escolha a forma que cabe na frase</div>
+      <div class="btn" style="background:#E3E6EF;color:#9AA0B5">Próxima</div>
+    </div>
+  </div><div class="cap">Antes de escolher</div></div>
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div style="display:flex;align-items:center;gap:14px;padding:8px 24px 0">
+      <span style="font-size:26px;color:var(--mut)">×</span>
+      <div style="flex:1;height:8px;border-radius:9px;background:#E3E6EF"><div style="width:60%;height:100%;border-radius:9px;background:var(--blue)"></div></div>
+      <span style="font-weight:700;font-size:15px">9/15</span>
+    </div>
+    <div style="padding:14px 20px 0">
+      <div class="card hero" style="padding:20px;text-align:center">
+        <div style="font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.5px">COMPLETE A FRASE DO VÍDEO</div>
+        <div class="ru" style="font-size:30px;font-weight:700;margin:12px 0 10px;line-height:1.35">пти́ца в <span style="color:#FFD84D;border-bottom:3px solid #FFD84D">кле́тке</span></div>
+        <div style="display:inline-block;font-size:14px;font-weight:600;padding:5px 12px;border-radius:9px;background:var(--soft);color:var(--blue)">gaiola</div>
+      </div>
+    </div>
+    <div style="padding:12px 20px 0;display:flex;flex-direction:column;gap:8px">
+      <div class="alt ru ok" style="height:50px;font-weight:600"><b>A</b>кле́тке</div>
+      <div class="alt ru" style="height:50px;font-weight:600"><b>B</b>кле́тка</div>
+      <div class="alt ru" style="height:50px;font-weight:600"><b>C</b>оше́йник</div>
+      <div class="alt ru" style="height:50px;font-weight:600"><b>D</b>ветерина́ру</div>
+      <div class="alt ru" style="height:50px;font-weight:600"><b>E</b>живо́тные</div>
+    </div>
+    <div style="padding:12px 20px 0">
+      <div class="card frase" style="padding:14px 16px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.5px">A PALAVRA</span><span style="color:var(--blue)"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></span></div>
+        <div class="ru" style="font-size:21px;font-weight:700;margin-top:4px">кле́тка <span style="font-weight:500;font-size:16px;color:var(--mut)">· gaiola</span></div>
+        <div class="ru" style="font-size:13px;color:var(--mut);margin-top:6px">ж · gen. pl. кле́ток</div>
+      </div>
+    </div>
+    <div style="flex:1"></div>
+    <div style="padding:0 20px 26px">
+      <div style="font-size:15px;color:var(--ok);font-weight:700;margin-bottom:10px;text-align:center">Isso! Ouça a frase inteira</div>
+      <div class="btn bp">Próxima</div>
+    </div>
+  </div><div class="cap">Após escolher (acerto)</div></div>
+  <div style="width:340px;padding-top:40px">
+    <div style="background:#fff;border-radius:20px;padding:24px;border:1px solid var(--line)">
+      <div style="font-family:'Space Grotesk';font-size:20px;font-weight:700;margin-bottom:14px">Como funciona</div>
+      <div style="font-size:15px;line-height:1.55;color:#3A4060">
+        <p style="margin-bottom:10px">Aparece só para palavras <b>nas caixas 4 a 6</b> (já firmes), no lugar da pergunta comum, mais ou menos 1 vez em 3.</p>
+        <p style="margin-bottom:10px">A frase do vídeo vem <b>com a palavra apagada</b>. A dica em português diz qual palavra é.</p>
+        <p style="margin-bottom:10px">As alternativas são <b>formas flexionadas</b>: a forma da própria palavra (<span class="ru">кле́тка</span>) e formas tiradas das frases de outras palavras. Treina a forma certa, não só o significado.</p>
+        <p style="margin-bottom:10px">Ao responder, o app <b>lê a frase inteira</b> em russo.</p>
+        <p>Só entra quando a palavra é encontrada na frase e há alternativas suficientes; senão, vem a pergunta comum.</p>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+</body></html>
