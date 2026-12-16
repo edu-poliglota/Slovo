@@ -1,6 +1,17 @@
 /** Notas das versões (mais recente primeiro). */
 export const RELEASES: { version: string; date: string; features: string[]; improvements: string[]; fixes: string[] }[] = [
   {
+    version: '1.0.2', date: '2026-12-16',
+    features: [
+      'Nova pergunta "Complete a frase do vídeo" para palavras já firmes: escolha a forma certa da palavra na frase',
+    ],
+    improvements: [
+      'Errar desce 2 caixas em vez de voltar ao começo: um deslize numa palavra bem sabida custa pouco',
+      'As revisões variam alguns dias para não vencerem todas no mesmo dia',
+    ],
+    fixes: [],
+  },
+  {
     version: '1.0.1', date: '2026-12-16',
     features: [
       'Entrar com Google: as listas do site aparecem no app e o progresso volta para o site',

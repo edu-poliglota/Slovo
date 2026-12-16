@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { answer, intervalDays, boxAfterWrong, buildOptions, buildSession, reviewKey, streak, progressStats, repeatedErrors } from '../src/srs.ts';
+import { answer, intervalDays, boxAfterWrong, buildCloze, clozeFor, buildOptions, buildSession, reviewKey, streak, progressStats, repeatedErrors } from '../src/srs.ts';
 import { parseText, splitRussian } from '../src/importTable.ts';
 import type { Review, Word } from '../src/types.ts';
 
@@ -117,4 +117,45 @@ test('vírgula em expressão fica no texto; antes de gramática vira nota', () =
   assert.deepEqual(splitRussian('Приве́т, дороги́е друзья́!'), { main: 'Приве́т, дороги́е друзья́!', notes: '' });
   assert.deepEqual(splitRussian('живо́тное, ср'), { main: 'живо́тное', notes: 'ср' });
   assert.deepEqual(parseText('Russo\tPortuguês\tTom\tFrase do vídeo\nПока́!\ttchau\tinformal\tНу, пока́!').rows[0]?.phrase, 'Ну, пока́!');
+});
+
+const pw = (i: number, term: string, tr: string, phrase: string, list = 'L1'): Word => ({ ...w(i, list, term, tr), phrase });
+const animals = [
+  pw(1, 'кле́тка', 'gaiola', 'пти́ца в кле́тке'),
+  pw(2, 'оше́йник', 'coleira', 'но́вый оше́йник для соба́ки'),
+  pw(3, 'ветерина́р', 'veterinário', 'к ветерина́ру'),
+  pw(4, 'живо́тное', 'animal', 'дома́шние живо́тные'),
+  pw(5, 'корм', 'ração', 'сухо́й корм'),
+  pw(6, 'привыка́ть / привы́кнуть', 'acostumar-se', 'привыка́ть к шу́му'),
+];
+
+test('lacuna: frase sem a palavra e 5 formas, com a forma da própria palavra', () => {
+  const z = buildCloze(animals[0], animals, () => 0.4)!;
+  assert.equal(z.before, 'пти́ца в ');
+  assert.equal(z.after, '');
+  assert.equal(z.answer, 'кле́тке');
+  assert.equal(z.options.length, 5);
+  assert.equal(z.options[z.correct], 'кле́тке');
+  assert.ok(z.options.includes('кле́тка'), 'forma de dicionário entra como alternativa');
+  assert.ok(z.options.includes('ветерина́ру') || z.options.includes('живо́тные'), 'formas de outras frases');
+  assert.equal(new Set(z.options).size, 5);
+});
+
+test('lacuna: maiúscula no começo da frase vale para todas as alternativas', () => {
+  const ws = [...animals, pw(7, 'ко́шка', 'gata', 'Ко́шка спит на дива́не.')];
+  const z = buildCloze(ws[6], ws, () => 0.4)!;
+  assert.equal(z.answer, 'Ко́шка');
+  assert.equal(z.after, ' спит на дива́не.');
+  assert.ok(z.options.every((o) => o[0] === o[0].toUpperCase()));
+});
+
+test('lacuna: só para palavras firmes e nunca para expressões ou sem frase', () => {
+  assert.equal(buildCloze(animals[5], animals), null, 'expressão com /');
+  assert.equal(buildCloze({ ...animals[0], phrase: '' }, animals), null);
+  assert.equal(buildCloze(animals[0], animals.slice(0, 2)), null, 'poucas alternativas');
+  const r = (box: number): Review => ({ ...at(box), word_id: 'w1' });
+  assert.equal(clozeFor(animals[0], r(3), animals, false, () => 0), null, 'caixa 3 ainda não');
+  assert.ok(clozeFor(animals[0], r(4), animals, false, () => 0), 'caixa 4 sim');
+  assert.equal(clozeFor(animals[0], r(6), animals, true, () => 0), null, 'segunda tentativa: pergunta comum');
+  assert.equal(clozeFor(animals[0], r(6), animals, false, () => 0.9), null, 'só 1 vez em 3');
 });

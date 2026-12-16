@@ -1,5 +1,5 @@
 export const APP_NAME = 'Slovo';
-export const APP_VERSION = '1.0.1';
+export const APP_VERSION = '1.0.2';
 export const CREDIT = 'Desenvolvido por Eduardo Garcia - 2026';
 export const CREDIT_URL = 'https://linkedin.com/in/edugarcya/';
 export const SLOGAN_PT = 'Uma palavra por vez, para sempre.';

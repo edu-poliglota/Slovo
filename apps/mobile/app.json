@@ -2,14 +2,14 @@
   "expo": {
     "name": "Slovo",
     "slug": "slovo",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "slovo",
     "userInterfaceStyle": "light",
     "android": {
       "package": "app.slovo",
-      "versionCode": 10001,
+      "versionCode": 10002,
       "adaptiveIcon": {
         "backgroundColor": "#2B44D6",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

@@ -1,5 +1,5 @@
 import {
-  buildOptions, buildSession, colors as c, promptText, type SessionItem,
+  buildOptions, buildSession, clozeFor, colors as c, promptText, reviewKey, type SessionItem,
 } from '@slovo/core';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
@@ -37,12 +37,17 @@ export default function Sessao() {
 
   const item = queue[i];
   const lang = item ? store.languageOf(item.word) : 'ru';
-  const opts = useMemo(() => (item ? buildOptions(item.word, item.dir, store.words) : null), [item]);
+  // Palavra firme (caixa 4 a 6): às vezes vira "complete a frase do vídeo".
+  const cloze = useMemo(
+    () => (item ? clozeFor(item.word, store.reviews.get(reviewKey(item.word.id, item.dir)), store.words, !!item.retry) : null),
+    [item],
+  );
+  const opts = useMemo(() => (item ? (cloze ?? buildOptions(item.word, item.dir, store.words)) : null), [item, cloze]);
 
-  // Russo → português: lê a palavra ao aparecer.
+  // Russo → português: lê a palavra ao aparecer (na lacuna não, para não entregar a resposta).
   useEffect(() => {
-    if (item && item.dir === 'ru_pt' && store.settings.autoSpeak) void speak(item.word.term, lang);
-  }, [item, lang]);
+    if (item && !cloze && item.dir === 'ru_pt' && store.settings.autoSpeak) void speak(item.word.term, lang);
+  }, [item, cloze, lang]);
 
   if (!item && !finished && queue.length === 0) {
     return (
@@ -87,8 +92,9 @@ export default function Sessao() {
         return nq;
       });
     }
-    // Português → russo: lê a resposta certa em russo.
-    if (item.dir === 'pt_ru') void speak(item.word.term, lang);
+    // Lacuna: lê a frase inteira. Português → russo: lê a resposta certa em russo.
+    if (cloze) void speak(item.word.phrase, lang);
+    else if (item.dir === 'pt_ru') void speak(item.word.term, lang);
     setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 120);
   }
 
@@ -120,6 +126,17 @@ export default function Sessao() {
       </View>
 
       <ScrollView ref={scroll} contentContainerStyle={{ padding: 18, paddingBottom: 12, gap: 10 }}>
+        {cloze ? (
+          <View style={st.hero}>
+            <Text style={st.heroLabel}>COMPLETE A FRASE DO VÍDEO</Text>
+            <Text style={st.cloze}>
+              {cloze.before}
+              {answered ? <Text style={st.clozeFill}>{cloze.answer}</Text> : <Text style={st.clozeGap}>{'\u2007'.repeat(8)}</Text>}
+              {cloze.after}
+            </Text>
+            <View style={st.hintChip}><Text style={st.hintChipT}>{w.translation}</Text></View>
+          </View>
+        ) : (
         <View style={st.hero}>
           <Text style={st.heroLabel}>{isRu ? (list?.name ?? 'Russo → Português').toUpperCase() : 'PORTUGUÊS → RUSSO'}</Text>
           <Text style={[st.word, !isRu && { fontSize: 40 }]} adjustsFontSizeToFit numberOfLines={2}>{promptText(w, item.dir)}</Text>
@@ -137,6 +154,7 @@ export default function Sessao() {
             !answered && list && <Text style={st.heroSub}>{list.name}</Text>
           )}
         </View>
+        )}
 
         {opts.options.map((o, k) => {
           const isRight = answered && k === opts.correct;
@@ -153,7 +171,7 @@ export default function Sessao() {
                 <Text style={st.badgeT}>{LETTERS[k]}</Text>
               </View>
               <Text style={[st.altT, isRight && { color: c.okText }, isWrong && { color: c.badText }]}>{o}</Text>
-              {isRight && !isRu && (
+              {isRight && !isRu && !cloze && (
                 <Pressable onPress={() => void speak(w.term, lang)} hitSlop={10} accessibilityLabel="Ouvir">
                   <Icon d={ICONS.speaker} color={c.ok} />
                 </Pressable>
@@ -162,18 +180,34 @@ export default function Sessao() {
           );
         })}
 
-        {answered && <PhraseCard term={w.term} phrase={w.phrase} notes={notes} lang={lang} />}
+        {answered && !cloze && <PhraseCard term={w.term} phrase={w.phrase} notes={notes} lang={lang} />}
+        {answered && cloze && (
+          <View style={st.wordCard}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={st.wordCardLabel}>A PALAVRA</Text>
+              <Pressable onPress={() => void speak(w.term, lang)} accessibilityRole="button" accessibilityLabel="Ouvir a palavra" hitSlop={10}>
+                <Icon d={ICONS.speaker} color={c.pri} />
+              </Pressable>
+            </View>
+            <Text style={st.wordCardTerm}>
+              {w.term}
+              <Text style={st.wordCardTr}>{'  ·  '}{w.translation}</Text>
+            </Text>
+            {notes.map((x) => <Text key={x} style={st.wordCardNote}>{x}</Text>)}
+          </View>
+        )}
       </ScrollView>
 
       <View style={{ paddingHorizontal: 18, paddingBottom: insets.bottom + 14, gap: 8 }}>
         {answered ? (
           <>
             {!correct && <Text style={st.again}>Volta para revisão daqui a pouco</Text>}
+            {correct && cloze && <Text style={st.good}>Isso! Ouça a frase inteira</Text>}
             <Btn label={i + 1 >= queue.length ? 'Concluir' : 'Próxima'} onPress={next} />
           </>
         ) : (
           <>
-            <Text style={st.hint}>{isRu ? 'Escolha a tradução' : 'Escolha a palavra em russo'}</Text>
+            <Text style={st.hint}>{cloze ? 'Escolha a forma que cabe na frase' : isRu ? 'Escolha a tradução' : 'Escolha a palavra em russo'}</Text>
             <Btn kind="off" label="Próxima" onPress={() => undefined} disabled />
           </>
         )}
@@ -201,6 +235,17 @@ const st = StyleSheet.create({
   badge: { width: 32, height: 32, borderRadius: 9, backgroundColor: c.pri, alignItems: 'center', justifyContent: 'center' },
   badgeT: { color: '#fff', fontWeight: '800', fontSize: 15 },
   altT: { flex: 1, fontSize: 20, fontWeight: '600', color: c.ink },
+  cloze: { color: '#fff', fontSize: 27, fontWeight: '700', textAlign: 'center', lineHeight: 38, marginVertical: 6 },
+  clozeGap: { textDecorationLine: 'underline', textDecorationColor: c.yellow, color: c.yellow },
+  clozeFill: { color: c.yellow, fontWeight: '800', textDecorationLine: 'underline' },
+  hintChip: { backgroundColor: 'rgba(255,255,255,.2)', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 6 },
+  hintChipT: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  wordCard: { backgroundColor: c.soft, borderWidth: 2, borderColor: c.pri, borderRadius: 18, padding: 14 },
+  wordCardLabel: { color: c.pri, fontSize: 12, fontWeight: '800', letterSpacing: 0.5 },
+  wordCardTerm: { fontSize: 23, fontWeight: '800', color: c.ink, marginTop: 4 },
+  wordCardTr: { fontSize: 16, fontWeight: '500', color: c.mute },
+  wordCardNote: { fontSize: 14, color: c.mute, marginTop: 4, lineHeight: 19 },
+  good: { textAlign: 'center', color: c.ok, fontWeight: '800', fontSize: 15 },
   again: { textAlign: 'center', color: c.bad, fontWeight: '700', fontSize: 15 },
   hint: { textAlign: 'center', color: c.mute, fontSize: 15 },
   endCard: { backgroundColor: c.pri, borderRadius: 24, padding: 28, alignItems: 'center', alignSelf: 'stretch' },

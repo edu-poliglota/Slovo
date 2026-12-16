@@ -1,6 +1,6 @@
 // Slovo — repetição em caixas (sistema de Leitner simplificado).
 // Cada palavra tem duas "cartas": russo → português (ru_pt) e português → russo (pt_ru).
-import { plainKey } from './importTable.ts';
+import { findInPhrase, plainKey } from './importTable.ts';
 import type { Direction, Review, Word } from './types.ts';
 
 const DAY = 86400000;
@@ -219,4 +219,68 @@ export function streak(days: string[], now = new Date()): number {
 /** Quantas perguntas estariam esperando num dia (para o texto do lembrete). */
 export function dueCountOn(date: Date, words: Word[], reviews: Map<string, Review>, opt: SessionOptions): number {
   return buildSession(words, reviews, date, opt).length;
+}
+
+// ---------- Complete a frase (lacuna) ----------
+
+/** Caixa a partir da qual a pergunta pode virar "complete a frase". */
+export const CLOZE_MIN_BOX = 4;
+/** Chance de virar lacuna quando a palavra já está firme (mais ou menos 1 vez em 3). */
+export const CLOZE_RATE = 1 / 3;
+
+export interface Cloze {
+  before: string;
+  after: string;
+  /** A forma que está na frase (ex.: кле́тке). */
+  answer: string;
+  options: string[];
+  correct: number;
+}
+
+const oneWord = (t: string) => !!t && !/[\s/]/.test(t.trim());
+const capFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** Forma da palavra como aparece na sua frase, ou null se não achar. */
+function formInPhrase(w: Word): string | null {
+  if (!oneWord(w.term) || !w.phrase) return null;
+  const h = findInPhrase(w.term, w.phrase);
+  return h ? w.phrase.slice(h.start, h.end) : null;
+}
+
+/**
+ * Monta a lacuna: a frase do vídeo sem a palavra e 5 formas para escolher —
+ * a certa, a forma de dicionário da própria palavra (se for diferente) e formas
+ * tiradas das frases de outras palavras (completando com a forma de dicionário delas).
+ * Devolve null quando não dá (palavra não achada na frase, expressão, poucas alternativas).
+ */
+export function buildCloze(word: Word, all: Word[], rnd: () => number = Math.random, n = 5): Cloze | null {
+  if (!oneWord(word.term) || !word.phrase) return null;
+  const h = findInPhrase(word.term, word.phrase);
+  if (!h) return null;
+  const answer = word.phrase.slice(h.start, h.end);
+  const upper = answer.charAt(0) !== answer.charAt(0).toLowerCase();
+  const fit = (t: string) => (upper ? capFirst(t) : t.toLowerCase());
+  const used = new Set([norm(answer)]);
+  const wrong: string[] = [];
+  const add = (t: string | null) => {
+    if (!t || wrong.length >= n - 1) return;
+    const k = norm(t);
+    if (!k || used.has(k)) return;
+    used.add(k);
+    wrong.push(fit(t));
+  };
+  add(word.term);
+  const others = shuffle(all.filter((w) => !w.deleted_at && w.id !== word.id), rnd)
+    .sort((a, b) => Number(b.list_id === word.list_id) - Number(a.list_id === word.list_id));
+  others.forEach((w) => add(formInPhrase(w)));
+  others.forEach((w) => add(oneWord(w.term) ? w.term : null));
+  if (wrong.length < 3) return null;
+  const options = shuffle([answer, ...wrong], rnd);
+  return { before: word.phrase.slice(0, h.start), after: word.phrase.slice(h.end), answer, options, correct: options.indexOf(answer) };
+}
+
+/** Decide se esta pergunta vira lacuna (palavra firme, sem ser a segunda tentativa) e monta. */
+export function clozeFor(word: Word, review: Review | undefined, all: Word[], retry = false, rnd: () => number = Math.random): Cloze | null {
+  if (retry || (review?.box ?? 0) < CLOZE_MIN_BOX || rnd() >= CLOZE_RATE) return null;
+  return buildCloze(word, all, rnd);
 }
