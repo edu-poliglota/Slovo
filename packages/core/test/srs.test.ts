@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { answer, buildOptions, buildSession, reviewKey, streak, progressStats, repeatedErrors } from '../src/srs.ts';
-import { parseText } from '../src/importTable.ts';
+import { parseText, splitRussian } from '../src/importTable.ts';
 import type { Review, Word } from '../src/types.ts';
 
 const w = (i: number, list = 'L1', term = `слово${i}`, tr = `palavra${i}`): Word => ({ id: `w${i}`, list_id: list, term, term_notes: '', translation: tr, translation_notes: '', phrase: '', key: term, position: i });
@@ -76,4 +76,10 @@ test('tabela colada vira palavras', () => {
   assert.equal(t.title, 'Animais e cuidados');
   assert.equal(t.rows[0].term, 'живо́тное');
   assert.equal(t.rows[0].key, 'животное');
+});
+
+test('vírgula em expressão fica no texto; antes de gramática vira nota', () => {
+  assert.deepEqual(splitRussian('Приве́т, дороги́е друзья́!'), { main: 'Приве́т, дороги́е друзья́!', notes: '' });
+  assert.deepEqual(splitRussian('живо́тное, ср'), { main: 'живо́тное', notes: 'ср' });
+  assert.deepEqual(parseText('Russo\tPortuguês\tTom\tFrase do vídeo\nПока́!\ttchau\tinformal\tНу, пока́!').rows[0]?.phrase, 'Ну, пока́!');
 });

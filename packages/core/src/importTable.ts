@@ -26,12 +26,17 @@ const clean = (s: string) => s.replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
 /** "живо́тное (ср) · gen. живо́тного; pl. живо́тные" → palavra + notas */
 export function splitRussian(cell: string): { main: string; notes: string } {
   const t = clean(cell);
-  const i = t.search(/[(·;,]/);
+  // '(', '·' e ';' sempre abrem nota. A vírgula só abre quando vem uma marca de gramática
+  // ('живо́тное, ср'); em expressões ('Приве́т, друзья́!') ela faz parte do texto.
+  const grammar =
+    /,\s*(?:м|ж|ср|мн|pl|gen|dat|acc|acus|instr|prep|impf|pf|perf|несов|сов)(?=[\s.,;]|$)/i;
+  const marks = [t.search(/[(·;]/), t.search(grammar)].filter((n) => n >= 0);
+  const i = marks.length ? Math.min(...marks) : -1;
   if (i < 0) return { main: t, notes: '' };
   const main = t.slice(0, i).trim();
   const notes = t
     .slice(i)
-    .replace(/^\(([^)]*)\)/, '$1') // "(ср) · gen." → "ср · gen."
+    .replace(/^\(([^)]*)\)/, '$1') // '(ср) · gen.' → 'ср · gen.'
     .replace(/^[\s·;,]+/, '')
     .trim();
   return { main, notes };
@@ -47,19 +52,20 @@ export function splitPortuguese(cell: string): { main: string; notes: string } {
   return { main, notes };
 }
 
-type Col = 'ru' | 'pt' | 'phrase';
+type Col = 'ru' | 'pt' | 'phrase' | 'x';
+/** Reconhece o cabeçalho; coluna desconhecida (ex.: 'Tom') vira 'x' e é ignorada. */
 function headerColumns(cells: string[]): Col[] | null {
-  const m = cells.map((c) => {
+  const m = cells.map((c): Col | null => {
     const s = c.toLowerCase();
     if (/russo|рус/.test(s)) return 'ru';
-    if (/portugu/.test(s)) return 'pt';
+    if (/portugu|tradu|significado/.test(s)) return 'pt';
     if (/frase|exemplo|contexto/.test(s)) return 'phrase';
+    if (/palavra/.test(s)) return 'ru';
     return null;
   });
-  return m.some((x) => x) ? (m.map((x, i) => x ?? (['ru', 'pt', 'phrase'] as Col[])[i] ?? 'phrase') as Col[]) : null;
+  return m.some((x) => x) ? m.map((x) => x ?? 'x') : null;
 }
 
-/** Linhas já separadas em células (vindas do HTML ou do texto). */
 export function parseGrid(grid: string[][], title = ''): ParsedTable {
   let cols: Col[] = ['ru', 'pt', 'phrase'];
   const rows: ParsedRow[] = [];
@@ -112,23 +118,56 @@ export function parseText(text: string): ParsedTable {
 /** HTML do clipboard (navegador): usa a primeira <table> e o texto antes dela como título. */
 export function parseHtml(html: string): ParsedTable {
   const d = new DOMParser().parseFromString(html, 'text/html');
-  const table = d.querySelector('table');
-  if (!table) return parseText(d.body.innerText || d.body.textContent || '');
+  const tables = Array.from(d.querySelectorAll('table')).filter(
+    (table) => !table.parentElement?.closest('table'),
+  );
+  const first = tables[0];
+  if (!first) return parseText(d.body.innerText || d.body.textContent || '');
+  const grids = tables.map((table) =>
+    Array.from(table.querySelectorAll('tr')).map((tr) =>
+      Array.from(tr.querySelectorAll('td,th')).map((td) => {
+        td.querySelectorAll('p,br,div,li').forEach((el) => el.after(' ')); // parágrafos dentro da célula
+        return td.textContent || '';
+      }),
+    ),
+  );
+  // Documento com várias tabelas (uma por seção): lê todas as de vocabulário,
+  // isto é, as que têm Russo e Português no cabeçalho. Sem nenhuma assim, lê a primeira.
+  const vocabulary = grids.filter((grid) => {
+    const head = grid.map((row) => row.map(clean)).find((row) => row.some(Boolean));
+    if (!head || /[Ѐ-ӿ]/.test(head.join(''))) return false;
+    const cols = headerColumns(head);
+    return !!cols && cols.includes('ru') && cols.includes('pt');
+  });
+  const chosen = vocabulary.length ? vocabulary : grids.slice(0, 1);
+  const rows: ParsedRow[] = [];
+  const seen = new Set<string>();
+  for (const grid of chosen) {
+    for (const row of parseGrid(grid).rows) {
+      const problems = row.problems.filter((p) => !p.startsWith('Repetida'));
+      if (row.key && seen.has(row.key)) problems.push('Repetida nesta tabela');
+      seen.add(row.key);
+      rows.push({ ...row, problems });
+    }
+  }
+  return { title: docTitle(d, first), rows };
+}
+
+/** Título: o Título/H1 do documento; senão, o último texto antes da primeira tabela. */
+function docTitle(d: Document, table: Element): string {
+  const heading = d.querySelector('p.title, h1');
+  if (heading && clean(heading.textContent || '')) return clean(heading.textContent || '');
   let title = '';
-  const all = Array.from(d.body.querySelectorAll('h1,h2,h3,h4,p,span,div'));
-  for (const el of all) {
-    if (el.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING && !el.contains(table)) {
+  for (const el of Array.from(d.body.querySelectorAll('h1,h2,h3,h4,p,span,div'))) {
+    if (
+      el.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING &&
+      !el.contains(table)
+    ) {
       const t = clean(el.textContent || '');
       if (t) title = t;
     }
   }
-  const grid = Array.from(table.querySelectorAll('tr')).map((tr) =>
-    Array.from(tr.querySelectorAll('td,th')).map((td) => {
-      td.querySelectorAll('p,br,div,li').forEach((el) => el.after(' ')); // parágrafos dentro da célula
-      return td.textContent || '';
-    }),
-  );
-  return parseGrid(grid, title);
+  return title;
 }
 
 /** Acha na frase a forma flexionada da palavra (живо́тное → живо́тные). */
