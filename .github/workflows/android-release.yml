@@ -106,6 +106,12 @@ jobs:
         run: |
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body -q .body > notes.md || true
           [ -s notes.md ] || echo "Versão $VERSION" > notes.md
+          # Repositório vazio não aceita release: cria um README antes.
+          if ! GH_TOKEN="$RELEASES_TOKEN" gh api "repos/$RELEASES_REPO/commits?per_page=1" >/dev/null 2>&1; then
+            printf '# Slovo\n\nVersões do app Slovo para Android. Baixe o APK em Releases.\n' > readme.md
+            GH_TOKEN="$RELEASES_TOKEN" gh api -X PUT "repos/$RELEASES_REPO/contents/README.md" \
+              -f message="README" -f content="$(base64 -w0 readme.md)"
+          fi
           if GH_TOKEN="$RELEASES_TOKEN" gh release view "$TAG" --repo "$RELEASES_REPO" >/dev/null 2>&1; then
             GH_TOKEN="$RELEASES_TOKEN" gh release edit "$TAG" --repo "$RELEASES_REPO" --notes-file notes.md --title "Slovo $VERSION"
           else
