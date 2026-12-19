@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="vivid.css">
+<style>
+.board{width:auto;display:block}
+.ru,.ru *{font-family:"Noto Sans",Inter,sans-serif!important}
+.big{flex:1;height:74px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:19px;gap:2px}
+.big small{font-weight:600;font-size:12px;opacity:.85}
+.no{background:#FFD3D3;border:2px solid #D32F2F;color:#8E1616;box-shadow:0 3px 0 #D32F2F}
+.yes{background:#C8F0D6;border:2px solid #14904F;color:#0B5E33;box-shadow:0 3px 0 #14904F}
+.dim{position:absolute;inset:0;background:rgba(20,24,43,.45);display:flex;align-items:center;justify-content:center}
+.dlg{background:#fff;border-radius:22px;width:320px;padding:22px}
+.dlg h3{font-size:20px;margin-bottom:8px}
+.dlg p{color:var(--mut);font-size:15px;line-height:1.45}
+.dlg .acts{display:flex;justify-content:flex-end;gap:22px;margin-top:20px;font-weight:700;font-size:15px}
+.danger{background:#fff;border:2px solid #D32F2F;color:#D32F2F}
+.w{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-top:1px solid #E3E6EF;font-size:15px}
+.w .r{font-weight:700;font-size:17px}.w .t{color:var(--mut)}
+.lrow{display:flex;align-items:center;gap:10px}
+.sbtn{height:40px;padding:0 16px;font-size:15px;border-radius:12px}
+.pill{border-radius:8px;padding:5px 9px}
+.toast{position:absolute;left:20px;right:20px;bottom:100px;background:#14182B;color:#fff;border-radius:14px;padding:14px 16px;font-weight:600;font-size:15px}
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script>
+const SB='<div class="sb"><span>9:41</span><span>●●● ▮</span></div>';
+const tabs=on=>`<div class="tabs">${['▷ Estudar','☰ Palavras','▥ Progresso'].map((t,i)=>`<div class="tab ${i==on?'on':''}">${t.split(' ')[0]}<span>${t.split(' ')[1]}</span></div>`).join('')}</div>`;
+const phone=(inner,cap)=>`<div><div class="phone">${SB}${inner}</div><div class="cap">${cap}</div></div>`;
+const stats=(d,a,n)=>`<div style="display:flex;gap:10px">
+ <div class="card stat2" style="flex:1;padding:12px;text-align:center"><div style="font-size:26px;font-weight:800">${d}</div><div style="font-size:13px;font-weight:600">Dominadas</div></div>
+ <div class="card hero" style="flex:1;padding:12px;text-align:center"><div style="font-size:26px;font-weight:800">${a}</div><div style="font-size:13px;font-weight:600">Aprendendo</div></div>
+ <div class="card stat1" style="flex:1;padding:12px;text-align:center"><div style="font-size:26px;font-weight:800">${n}</div><div style="font-size:13px;font-weight:600">Novas</div></div></div>`;
+const sep=(rows,k,nk)=>`<div class="card" style="padding:18px">
+ <div style="font-weight:800;font-size:20px">Conheço / não conheço</div>
+ <div style="color:var(--mut);font-size:14px;margin:4px 0 12px;line-height:1.4">Separe as palavras novas antes de estudar. As que você conhece adiantam a memorização.</div>
+ ${k!=null?`<div style="display:flex;gap:8px;margin-bottom:14px;font-size:13px;font-weight:700"><span class="pill" style="background:#C8F0D6;color:#0B5E33">✓ Conheço ${k}</span><span class="pill" style="background:#FFD3D3;color:#8E1616">✗ Não conheço ${nk}</span></div>`:''}
+ <div style="display:flex;flex-direction:column;gap:10px">${rows}</div></div>`;
+const todo=(n,c)=>`<div class="lrow"><div style="flex:1"><div style="font-weight:700;font-size:15px">${n}</div><div style="color:var(--mut);font-size:13px">${c} para separar</div></div><div class="btn bp sbtn">Separar</div></div>`;
+const done=(n,k,nk)=>`<div class="lrow"><div style="flex:1"><div style="font-weight:700;font-size:15px">${n}</div><div style="color:#14904F;font-size:13px;font-weight:600">✓ Separada: ${k} conheço · ${nk} não</div></div></div>`;
+const errs=`<div class="card" style="padding:16px 18px"><div style="font-weight:800;font-size:18px">Erros que se repetem</div><div style="color:var(--mut);font-size:14px;margin-top:4px">Nenhuma palavra errada 3 vezes ou mais.</div></div>`;
+const prog=body=>`<div class="top"><span class="logo">Progresso</span></div><div style="padding:14px 16px 0;display:flex;flex-direction:column;gap:12px;flex:1;overflow:hidden">${body}</div>${tabs(2)}`;
+const card=(n,word,tr,showTr,k,nk,extra='')=>`
+ <div style="display:flex;align-items:center;gap:14px;padding:8px 24px 0"><span style="font-size:26px;color:var(--mut)">×</span>
+  <div style="flex:1;height:8px;border-radius:9px;background:#C9D3FF"><div style="width:${n}%;height:100%;border-radius:9px;background:var(--blue)"></div></div>
+  <span style="font-weight:700;font-size:15px">${n}/100</span></div>
+ <div style="padding:8px 24px 0;font-size:13px;color:var(--mut);font-weight:600">Conversa com Dasha 2</div>
+ <div style="padding:10px 20px 0"><div class="card hero" style="padding:26px 20px;text-align:center">
+  <div style="font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.5px">VOCÊ CONHECE ESTA PALAVRA?</div>
+  <div class="ru" style="font-size:40px;font-weight:800;margin:16px 0 ${showTr?6:14}px">${word}</div>
+  ${showTr?`<div style="font-size:22px;font-weight:600;margin-bottom:14px;color:#FFD84D">${tr}</div>`:''}
+  <div style="display:flex;gap:10px;justify-content:center">
+   <div style="background:rgba(255,255,255,.2);border-radius:12px;padding:10px 16px;font-weight:700">🔊 Ouvir</div>
+   ${showTr?'':'<div style="background:rgba(255,255,255,.2);border-radius:12px;padding:10px 16px;font-weight:700">Ver tradução</div>'}
+  </div></div>
+  <div style="text-align:center;color:var(--mut);font-size:14px;margin-top:14px;line-height:1.5">Responda de cabeça. A tradução é só para conferir.</div></div>
+ <div style="flex:1"></div>${extra}
+ <div style="padding:0 20px 14px;display:flex;justify-content:center;gap:22px;font-size:14px;font-weight:700"><span style="color:#14904F">✓ Conheço ${k}</span><span style="color:#D32F2F">✗ Não conheço ${nk}</span></div>
+ <div style="padding:0 20px 8px;display:flex;gap:12px"><div class="big no">Não conheço<small>vai para o estudo</small></div><div class="big yes">Conheço<small>confere em 7 dias</small></div></div>
+ <div style="text-align:center;padding:10px 0 26px;color:${k+nk?'var(--blue)':'#B5BAD0'};font-weight:700;font-size:15px">↶ Desfazer última</div>`;
+const pal=(body)=>`<div class="top"><span class="logo">Palavras</span></div><div style="padding:14px 16px 0;display:flex;flex-direction:column;gap:12px;flex:1;overflow:hidden">${body}</div>${tabs(1)}`;
+const closed=(n,c)=>`<div class="card" style="padding:16px 18px;display:flex;align-items:center"><div style="flex:1"><div style="font-weight:800;font-size:17px">${n}</div><div style="color:var(--mut);font-size:14px">${c} palavras</div></div><span style="font-size:22px;color:var(--blue);font-weight:800">+</span></div>`;
+const openL=`<div class="card" style="padding:0;overflow:hidden">
+ <div style="display:flex;align-items:center;padding:16px 18px"><div style="flex:1"><div style="font-weight:800;font-size:17px">Conversa com Dasha 2</div><div style="color:var(--mut);font-size:14px">100 palavras</div></div><span style="font-size:22px;color:var(--blue);font-weight:800">−</span></div>
+ <div class="w"><span class="r ru">тради́ция</span><span class="t">tradição</span></div>
+ <div class="w"><span class="r ru">пе́сня</span><span class="t">canção</span></div>
+ <div class="w"><span class="r ru">получи́ться</span><span class="t">funcionar, dar certo</span></div>
+ <div class="w"><span class="r ru">кни́га</span><span class="t">livro</span></div>
+ <div class="w" style="color:var(--mut);justify-content:center;font-size:14px">… mais 96</div>
+ <div style="padding:12px 14px 14px"><div class="btn danger" style="height:50px;font-size:16px">Excluir lista</div></div></div>`;
+const summary=`<div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 24px;gap:16px">
+ <div style="text-align:center;font-size:54px">🗂️</div>
+ <div style="text-align:center;font-family:'Space Grotesk';font-size:30px;font-weight:700">Palavras separadas</div>
+ <div style="text-align:center;color:var(--mut);font-size:15px;margin-top:-8px">Conversa com Dasha 2</div>
+ <div class="card stat2" style="padding:16px 18px"><div style="font-size:28px;font-weight:800;color:#0B5E33">34 conheço</div><div style="color:#0B5E33;font-size:14px;margin-top:2px">Voltam em 7 dias, só para confirmar. Errou? Volta para o estudo.</div></div>
+ <div class="card stat1" style="padding:16px 18px"><div style="font-size:28px;font-weight:800;color:#8A6A00">66 não conheço</div><div style="color:#8A6A00;font-size:14px;margin-top:2px">Entram no estudo a partir de hoje.</div></div></div>
+ <div style="padding:0 20px 26px;display:flex;flex-direction:column;gap:10px"><div class="btn bp">Estudar agora</div><div class="btn bs">Voltar ao progresso</div></div>`;
+const exitDlg=`<div class="dim"><div class="dlg"><h3>Parar de separar?</h3><p>As 23 palavras que você já separou ficam salvas. As outras 77 continuam para separar.</p><div class="acts"><span style="color:var(--mut)">CONTINUAR</span><span style="color:var(--blue)">PARAR</span></div></div></div>`;
+const boards=[
+ ['1 · Conheço / não conheço','Fica em Progresso. O estudo continua igual.',[
+  phone(prog(stats(34,58,429)+sep(todo('Conversa com Dasha 3',36)+todo('Livros que mudaram minha vida 13',100)+todo('Conversa com Dasha 2',100))+errs),'Progresso: card novo'),
+  phone(card(1,'тради́ция','tradição',false,0,0),'Primeira palavra'),
+  phone(card(23,'получи́ться','funcionar, dar certo',true,8,15),'Tocou em “Ver tradução”'),
+  phone(card(23,'получи́ться','',false,8,15)+exitDlg,'Tocou em × (sair no meio)'),
+ ]],
+ ['2 · Fim e volta ao Progresso','Resumo e contagem por lista.',[
+  phone(summary,'Resumo no fim'),
+  phone(prog(stats(34,92,395)+sep(todo('Conversa com Dasha 3',36)+todo('Livros que mudaram minha vida 13',100)+done('Conversa com Dasha 2',34,66),34,66)+errs),'Progresso depois de separar'),
+  phone(prog(stats(34,92,0)+`<div class="card" style="padding:18px"><div style="font-weight:800;font-size:20px">Conheço / não conheço</div><div style="display:flex;gap:8px;margin:12px 0;font-size:13px;font-weight:700"><span class="pill" style="background:#C8F0D6;color:#0B5E33">✓ Conheço 34</span><span class="pill" style="background:#FFD3D3;color:#8E1616">✗ Não conheço 66</span></div><div style="color:var(--mut);font-size:14px;line-height:1.4">Nenhuma palavra nova para separar. Importe uma lista nova pelo site ou pelo YouTube.</div></div>`+errs),'Nada para separar'),
+ ]],
+ ['3 · Excluir lista','Na aba Palavras. Some do app e do site.',[
+  phone(pal(openL+closed('Animais domésticos',17)),'Lista aberta'),
+  phone(pal(openL)+`<div class="dim"><div class="dlg"><h3>Excluir lista?</h3><p>"Conversa com Dasha 2" sai do app e do site, com o progresso dessas 100 palavras. Não dá para desfazer.</p><div class="acts"><span style="color:var(--mut)">CANCELAR</span><span style="color:#D32F2F">EXCLUIR</span></div></div></div>`,'Confirmação'),
+  phone(pal(closed('Animais domésticos',17)+closed('Diversos 1 - Livros, corpo, etc',8)+closed('Conversa com Dasha 3',36))+`<div class="toast">Lista “Conversa com Dasha 2” excluída</div>`,'Depois de excluir'),
+ ]],
+];
+document.getElementById('out').innerHTML=boards.map((b,i)=>`<div class="board A on" id="b${i}"><div class="bh"><h1>${b[0]}</h1><p>${b[1]}</p></div><div class="row">${b[2].join('')}</div><div class="credit" style="margin-top:24px">Desenvolvido por Eduardo Garcia - 2026</div></div>`).join('');
+</script>
+</body>
+</html>
