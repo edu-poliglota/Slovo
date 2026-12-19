@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="vivid.css">
+<style>
+.board{width:auto}
+.ru,.ru *{font-family:"Noto Sans",Inter,sans-serif!important}
+.lh{display:flex;align-items:center;padding:16px 18px}
+.w{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-top:1px solid #E3E6EF;font-size:15px}
+.w .r{font-weight:700;font-size:17px}
+.w .t{color:var(--mut)}
+.chip{font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px;background:#FFF3C4;color:#8A6A00}
+.big{flex:1;height:74px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:19px;gap:2px}
+.big small{font-weight:600;font-size:12px;opacity:.85}
+.no{background:#FFD3D3;border:2px solid #D32F2F;color:#8E1616;box-shadow:0 3px 0 #D32F2F}
+.yes{background:#C8F0D6;border:2px solid #14904F;color:#0B5E33;box-shadow:0 3px 0 #14904F}
+.dim{position:absolute;inset:0;background:rgba(20,24,43,.45);display:flex;align-items:center;justify-content:center}
+.dlg{background:#fff;border-radius:22px;width:320px;padding:22px}
+.dlg h3{font-size:20px;margin-bottom:8px}
+.dlg p{color:var(--mut);font-size:15px;line-height:1.45}
+.dlg .acts{display:flex;justify-content:flex-end;gap:22px;margin-top:20px;font-weight:700;font-size:15px}
+.danger{background:#fff;border:2px solid #D32F2F;color:#D32F2F}
+</style>
+</head>
+<body>
+<div class="board A on">
+  <div class="bh"><h1>Separar palavras e excluir lista</h1><p>Antes de estudar, diga o que já conhece.</p></div>
+  <div class="row">
+
+  <!-- 1. Palavras: lista aberta -->
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="top"><span class="logo">Palavras</span></div>
+    <div style="padding:14px 16px 0;display:flex;flex-direction:column;gap:12px;flex:1;overflow:hidden">
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="lh"><div style="flex:1"><div style="font-weight:800;font-size:17px">Conversa com Dasha 2</div><div style="color:var(--mut);font-size:14px">100 palavras · 100 novas</div></div><span style="font-size:22px;color:var(--blue);font-weight:800">−</span></div>
+        <div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:10px">
+          <div class="btn bp" style="height:60px;flex-direction:column;gap:0;font-size:17px">Separar: conheço / não conheço<span style="font-size:12.5px;font-weight:600;opacity:.85">100 palavras novas</span></div>
+        </div>
+        <div class="w"><span class="r ru">тради́ция</span><span class="t">tradição</span></div>
+        <div class="w"><span class="r ru">пе́сня</span><span class="t">canção</span></div>
+        <div class="w"><span class="r ru">получи́ться</span><span class="t">funcionar, dar certo</span></div>
+        <div class="w"><span class="r ru">кни́га</span><span class="t">livro</span></div>
+        <div class="w" style="color:var(--mut);justify-content:center;font-size:14px">… mais 96</div>
+        <div style="padding:12px 14px 14px"><div class="btn danger" style="height:50px;font-size:16px">Excluir lista</div></div>
+      </div>
+      <div class="card" style="padding:16px 18px;display:flex;align-items:center"><div style="flex:1"><div style="font-weight:800;font-size:17px">Animais domésticos</div><div style="color:var(--mut);font-size:14px">17 palavras</div></div><span style="font-size:22px;color:var(--blue);font-weight:800">+</span></div>
+    </div>
+    <div class="tabs"><div class="tab">▷<span>Estudar</span></div><div class="tab on">☰<span>Palavras</span></div><div class="tab">▥<span>Progresso</span></div></div>
+  </div><div class="cap">Lista aberta: dois botões novos</div></div>
+
+  <!-- 2. Separar -->
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div style="display:flex;align-items:center;gap:14px;padding:8px 24px 0">
+      <span style="font-size:26px;color:var(--mut)">×</span>
+      <div style="flex:1;height:8px;border-radius:9px;background:#C9D3FF"><div style="width:23%;height:100%;border-radius:9px;background:var(--blue)"></div></div>
+      <span style="font-weight:700;font-size:15px">23/100</span>
+    </div>
+    <div style="padding:16px 20px 0">
+      <div class="card hero" style="padding:26px 20px;text-align:center">
+        <div style="font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.5px">VOCÊ CONHECE ESTA PALAVRA?</div>
+        <div class="ru" style="font-size:40px;font-weight:800;margin:16px 0 14px">получи́ться</div>
+        <div style="display:flex;gap:10px;justify-content:center">
+          <div style="background:rgba(255,255,255,.2);border-radius:12px;padding:10px 16px;font-weight:700">🔊 Ouvir</div>
+          <div style="background:rgba(255,255,255,.2);border-radius:12px;padding:10px 16px;font-weight:700">Ver tradução</div>
+        </div>
+      </div>
+      <div style="text-align:center;color:var(--mut);font-size:14px;margin-top:14px;line-height:1.5">Responda de cabeça. A tradução é só para conferir.</div>
+    </div>
+    <div style="flex:1"></div>
+    <div style="padding:0 20px 14px;display:flex;justify-content:center;gap:22px;font-size:14px;font-weight:700">
+      <span style="color:#14904F">✓ Conheço 8</span><span style="color:#D32F2F">✗ Não conheço 15</span>
+    </div>
+    <div style="padding:0 20px 8px;display:flex;gap:12px">
+      <div class="big no">Não conheço<small>vai para o estudo</small></div>
+      <div class="big yes">Conheço<small>confere em 7 dias</small></div>
+    </div>
+    <div style="text-align:center;padding:10px 0 26px;color:var(--blue);font-weight:700;font-size:15px">↶ Desfazer última</div>
+  </div><div class="cap">Uma palavra por vez</div></div>
+
+  <!-- 3. Fim -->
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 24px;gap:16px">
+      <div style="text-align:center;font-size:54px">🗂️</div>
+      <div style="text-align:center;font-family:'Space Grotesk';font-size:30px;font-weight:700">Palavras separadas</div>
+      <div class="card stat2" style="padding:16px 18px"><div style="font-size:28px;font-weight:800;color:#0B5E33">34 conheço</div><div style="color:#0B5E33;font-size:14px;margin-top:2px">Voltam em 7 dias, só para confirmar. Errou? Volta para o estudo.</div></div>
+      <div class="card stat1" style="padding:16px 18px"><div style="font-size:28px;font-weight:800;color:#8A6A00">66 não conheço</div><div style="color:#8A6A00;font-size:14px;margin-top:2px">Entram no estudo a partir de hoje.</div></div>
+    </div>
+    <div style="padding:0 20px 26px;display:flex;flex-direction:column;gap:10px">
+      <div class="btn bp">Estudar agora</div>
+      <div class="btn bs">Voltar às palavras</div>
+    </div>
+  </div><div class="cap">Resumo no fim</div></div>
+
+  <!-- 4. Excluir -->
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="top"><span class="logo">Palavras</span></div>
+    <div style="padding:14px 16px 0;flex:1"><div class="card" style="height:520px"></div></div>
+    <div class="tabs"><div class="tab">▷<span>Estudar</span></div><div class="tab on">☰<span>Palavras</span></div><div class="tab">▥<span>Progresso</span></div></div>
+    <div class="dim"><div class="dlg">
+      <h3>Excluir lista?</h3>
+      <p>"Conversa com Dasha 2" sai do app e do site, com o progresso dessas 100 palavras.</p>
+      <div class="acts"><span style="color:var(--mut)">CANCELAR</span><span style="color:#D32F2F">EXCLUIR</span></div>
+    </div></div>
+  </div><div class="cap">Confirmação ao excluir</div></div>
+
+  </div>
+  <div class="credit" style="margin-top:24px">Desenvolvido por Eduardo Garcia - 2026</div>
+</div>
+</body>
+</html>
