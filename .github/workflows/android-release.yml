@@ -92,6 +92,16 @@ jobs:
             npx --yes eas-cli@latest init --non-interactive --force
           fi
 
+      # Guarda as bibliotecas do Gradle entre um release e outro (não baixa e recompila tudo de novo).
+      - name: Cache do Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: gradle-${{ runner.os }}-
+
       - name: Gerar APK (no próprio GitHub, com a chave da Expo)
         working-directory: apps/mobile
         run: |
