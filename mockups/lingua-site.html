@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="vivid.css">
+<style>
+body{background:#DADDE6}
+.s{width:1280px;height:800px;background:#E6EBFF;font-family:Inter;display:flex;flex-direction:column;position:relative;overflow:hidden;border-radius:14px;box-shadow:0 20px 50px rgba(20,24,43,.18)}
+.nav{height:72px;background:var(--blue);display:flex;align-items:center;padding:0 32px;gap:30px;color:#fff;flex-shrink:0}
+.nav .logo{font-size:28px;color:#fff}
+.nav a{font-weight:600;color:rgba(255,255,255,.8);font-size:15px;text-decoration:none;height:72px;display:flex;align-items:center}
+.nav a.on{color:#fff;box-shadow:inset 0 -4px 0 #FFD84D}
+.chip{background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.35);border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px;color:#fff}
+.btnh{border:1.5px solid rgba(255,255,255,.35);border-radius:10px;padding:7px 14px;font-weight:600;font-size:14px}
+.panel{background:#fff;border:2px solid #C9D3FF;border-radius:20px;padding:22px}
+.lang{background:#fff;border:2px solid #C9D3FF;border-radius:22px;padding:26px 22px;display:flex;flex-direction:column;align-items:center;gap:8px;width:270px;box-shadow:0 3px 0 #C9D3FF}
+.lang.on{border-color:var(--blue);background:#E8ECFF;box-shadow:0 3px 0 var(--blue)}
+.lang .f{font-size:56px}.lang .n{font-weight:800;font-size:24px}.lang .x{color:var(--mut);font-size:14px}
+.card{background:#fff;border:2px solid #C9D3FF;border-radius:18px;padding:18px 20px}
+.btn2{height:48px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;padding:0 22px}
+.menu{position:absolute;top:66px;right:150px;background:#fff;border-radius:16px;box-shadow:0 16px 40px rgba(20,24,43,.25);padding:8px;width:280px;z-index:2}
+.mi{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;font-size:15px}
+.mi.on{background:#E8ECFF}
+.tab2{padding:8px 16px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mut)}
+.tab2.on{background:var(--blue);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:#fff;background:var(--blue);font-weight:700;padding:9px 10px}
+td{padding:10px;border-bottom:1px solid #EEF0F5}
+.cap{text-align:center;margin-top:14px;font-weight:600;color:#3A4060;font-size:16px}
+</style>
+</head>
+<body><div id="out"></div>
+<script>
+const L=[['🇷🇺','Russo','Русский · 8 listas'],['🇩🇪','Alemão','Deutsch · nenhuma lista ainda'],['🇬🇧','Inglês','English · 1 lista']];
+const nav=(on,flag,name)=>`<div class="nav"><div class="logo">Slovo</div><a class="${on==0?'on':''}">Minhas listas</a><a class="${on==1?'on':''}">Importar</a><div style="flex:1"></div>${flag?`<span class="chip">${flag} ${name} ▾</span>`:''}<span style="font-weight:600;font-size:14px">Eduardo Garcia</span><span class="btnh">Sair</span></div>`;
+const foot=`<div style="text-align:center;font-size:12px;color:var(--mut);padding:10px">Desenvolvido por Eduardo Garcia - 2026</div>`;
+const S=(inner,cap)=>`<div><div class="s">${inner}</div><div class="cap">${cap}</div></div>`;
+const pick=S(nav(-1)+`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">
+ <div style="font-size:14px;font-weight:700;color:var(--blue);letter-spacing:.5px">OLÁ, EDUARDO</div>
+ <div style="font-family:'Space Grotesk';font-size:40px;font-weight:700">Qual língua você vai estudar?</div>
+ <div style="color:var(--mut);font-size:17px;margin-bottom:22px">Você vê só as listas dessa língua. Vale para o site e para o app. Dá para trocar depois.</div>
+ <div style="display:flex;gap:20px">${L.map((l,i)=>`<div class="lang ${i==1?'on':''}"><div class="f">${l[0]}</div><div class="n">${l[1]}</div><div class="x">${l[2]}</div></div>`).join('')}</div>
+ <div class="btn2 bp" style="margin-top:30px;width:300px">Continuar</div></div>`+foot,'1ª vez depois do login');
+const lists=(flag,name,rows,menu)=>S(nav(0,flag,name)+`<div style="padding:28px 40px;flex:1">
+ <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px"><div><div style="font-family:'Space Grotesk';font-size:34px;font-weight:700">Minhas listas</div><div style="color:var(--mut);font-size:15px">Listas de ${name.toLowerCase()}</div></div><div style="display:flex;gap:10px"><div class="btn2 bs">+ Nova lista</div><div class="btn2 bp">Importar</div></div></div>
+ ${rows.length?`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">${rows.map(r=>`<div class="card"><div style="font-weight:800;font-size:18px">${r[0]}</div><div style="color:var(--mut);font-size:14px;margin-top:4px">${r[1]} palavras</div></div>`).join('')}</div>`
+ :`<div class="card" style="text-align:center;padding:40px"><div style="font-size:48px">${flag}</div><div style="font-weight:800;font-size:22px;margin:8px 0">Nenhuma lista em ${name.toLowerCase()} ainda</div><div style="color:var(--mut);margin-bottom:18px">Importe uma tabela do Google Docs ou crie uma lista.</div><div class="btn2 bp">Importar do Google Docs</div></div>`}
+ </div>${menu?`<div class="menu">${L.map((l,i)=>`<div class="mi ${l[1]==name?'on':''}"><span style="font-size:24px">${l[0]}</span><div style="flex:1"><div style="font-weight:700">${l[1]}</div><div style="color:var(--mut);font-size:12.5px">${l[2]}</div></div>${l[1]==name?'<b style="color:var(--blue)">✓</b>':''}</div>`).join('')}</div>`:''}`+foot,menu?'Trocar língua no topo':rows.length?'Minhas listas (Russo)':'Alemão sem listas');
+const imp=S(nav(1,'🇩🇪','Alemão')+`<div style="padding:24px 40px;flex:1;display:flex;flex-direction:column;gap:16px">
+ <div style="display:flex;gap:6px;background:#fff;border:1px solid #C9D3FF;border-radius:14px;padding:5px;align-self:flex-start"><span class="tab2 on">Google Docs</span><span class="tab2" style="opacity:.5">YouTube · só russo por enquanto</span></div>
+ <div class="panel"><div style="font-weight:800;font-size:20px;margin-bottom:4px">Importar lista em alemão</div><div style="color:var(--mut);font-size:14px;margin-bottom:14px">Colunas: Alemão | Português | Frase</div>
+ <table><tr><th>Alemão</th><th>Português</th><th>Frase</th></tr><tr><td><b>der Hund</b></td><td>cachorro</td><td>Der Hund schläft.</td></tr><tr><td><b>das Haus</b></td><td>casa</td><td>Das Haus ist alt.</td></tr><tr><td><b>lesen</b></td><td>ler</td><td>Ich lese ein Buch.</td></tr></table></div></div>`+foot,'Importar em Alemão');
+document.getElementById('out').innerHTML=`<div style="padding:40px 48px"><div class="bh"><h1>Língua de estudo no site</h1><p>Mesma escolha do app. Fica salva na conta: site e app usam a mesma.</p></div>
+<div style="display:grid;grid-template-columns:1280px 1280px;gap:40px">${pick}${lists('🇷🇺','Russo',[['Animais domésticos',17],['Conversa com Dasha',100],['Conversa com Dasha 2',100],['Conversa com Dasha 3',36],['Livros que mudaram minha vida',100],['Diversos 1',8]],true)}${lists('🇩🇪','Alemão',[])}${imp}</div>
+<div class="credit" style="margin-top:24px">Desenvolvido por Eduardo Garcia - 2026</div></div>`;
+</script></body></html>
