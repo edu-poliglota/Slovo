@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="vivid.css">
+<style>
+.board{width:auto}
+.ru,.ru *{font-family:"Noto Sans",Inter,sans-serif!important}
+.lang{background:#fff;border:2px solid #C9D3FF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 3px 0 #C9D3FF}
+.lang.on{border-color:var(--blue);background:#E8ECFF;box-shadow:0 3px 0 var(--blue)}
+.flag{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;background:#F5F6FA}
+.lang .n{font-weight:800;font-size:20px}.lang .s{color:var(--mut);font-size:14px;margin-top:2px}
+.radio{width:26px;height:26px;border-radius:13px;border:2.5px solid #C9D3FF}
+.lang.on .radio{border:8px solid var(--blue)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid #C9D3FF;border-radius:12px;padding:6px 12px;font-weight:700;font-size:15px}
+.dim{position:absolute;inset:0;background:rgba(20,24,43,.45);display:flex;align-items:flex-end}
+.sheet{background:#fff;border-radius:24px 24px 0 0;width:100%;padding:22px 18px 30px;display:flex;flex-direction:column;gap:10px}
+.row2{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #EEF0F8;font-size:16px}
+.seg{display:flex;background:#E8ECFF;border-radius:12px;padding:4px;gap:4px}
+.seg span{flex:1;text-align:center;padding:9px 0;border-radius:9px;font-weight:700;font-size:14px;color:var(--mut)}
+.seg span.on{background:var(--blue);color:#fff}
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script>
+const SB='<div class="sb"><span>9:41</span><span>●●● ▮</span></div>';
+const tabs=on=>`<div class="tabs">${['▷ Estudar','☰ Palavras','▥ Progresso'].map((t,i)=>`<div class="tab ${i==on?'on':''}">${t.split(' ')[0]}<span>${t.split(' ')[1]}</span></div>`).join('')}</div>`;
+const phone=(inner,cap)=>`<div><div class="phone">${SB}${inner}</div><div class="cap">${cap}</div></div>`;
+const L=[['🇷🇺','Russo','<span class="ru">Русский</span> · 8 listas'],['🇩🇪','Alemão','Deutsch · nenhuma lista ainda'],['🇬🇧','Inglês','English · nenhuma lista ainda']];
+const pick=on=>`<div style="padding:30px 24px 0;flex:1;display:flex;flex-direction:column">
+ <div style="font-size:14px;font-weight:700;color:var(--blue);letter-spacing:.5px">OLÁ, EDUARDO</div>
+ <div style="font-family:'Space Grotesk';font-size:32px;font-weight:700;line-height:1.15;margin:8px 0 8px">Qual língua você vai estudar?</div>
+ <div style="color:var(--mut);font-size:15px;line-height:1.45;margin-bottom:22px">Você vê só as listas dessa língua. Dá para trocar depois.</div>
+ <div style="display:flex;flex-direction:column;gap:12px">${L.map((l,i)=>`<div class="lang ${i==on?'on':''}"><div class="flag">${l[0]}</div><div style="flex:1"><div class="n">${l[1]}</div><div class="s">${l[2]}</div></div><div class="radio"></div></div>`).join('')}</div>
+ <div style="flex:1"></div></div>
+ <div style="padding:0 24px 30px;display:flex;flex-direction:column;gap:10px">
+  <div class="btn ${on==null?'':'bp'}" style="${on==null?'background:#E3E6EF;color:#9AA0B5':''}">Continuar</div>
+  <div class="credit">Desenvolvido por Eduardo Garcia - 2026</div></div>`;
+const home=(flag,name,quote,empty)=>`<div class="top"><span class="logo">Slovo</span><div style="display:flex;gap:8px;align-items:center"><span class="chip">${flag} ${name} ▾</span><span style="font-size:22px">⚙</span></div></div>
+ <div style="padding:14px 16px 0;display:flex;flex-direction:column;gap:12px;flex:1">
+ ${quote?`<div class="card mot" style="padding:16px 18px"><div class="ru" style="font-weight:800;font-size:19px;color:#fff">Век живи́ — век учи́сь.</div><div style="color:#fff;opacity:.85;font-size:14px;margin-top:4px">Viva e aprenda a vida inteira.</div></div>`:''}
+ ${empty?`<div class="card" style="padding:22px 20px;text-align:center"><div style="font-size:40px">${flag}</div><div style="font-weight:800;font-size:20px;margin:8px 0 6px">Nenhuma lista em ${name.toLowerCase()} ainda</div><div style="color:var(--mut);font-size:14px;line-height:1.45;margin-bottom:16px">Cole uma tabela (palavra | tradução | frase) ou importe pelo site.</div><div class="btn bp" style="height:50px;font-size:16px">Colar tabela</div><div class="btn bs" style="height:50px;font-size:16px;margin-top:8px">Abrir o site</div></div>`
+ :`<div class="card hero" style="padding:20px"><div style="font-size:15px;font-weight:600;opacity:.85">Sessão de hoje</div><div style="font-size:56px;font-weight:800">15</div><div style="opacity:.85;font-size:14px">5 erros · 7 revisões · 3 novas</div><div class="btn" style="background:#FFD84D;color:#14182B;margin-top:14px">Começar</div></div>`}
+ </div>${tabs(0)}`;
+const sheet=`<div class="dim"><div class="sheet"><div style="font-weight:800;font-size:20px;margin-bottom:6px">Trocar língua</div>${L.map((l,i)=>`<div class="lang ${i==0?'on':''}" style="padding:12px 14px"><div class="flag" style="width:44px;height:44px;font-size:26px">${l[0]}</div><div style="flex:1"><div class="n" style="font-size:18px">${l[1]}</div><div class="s">${l[2]}</div></div><div class="radio"></div></div>`).join('')}<div class="credit" style="margin-top:6px">O progresso de cada língua fica guardado.</div></div></div>`;
+const aj=`<div class="top"><span class="logo">Ajustes</span></div><div style="padding:14px 16px 0;flex:1"><div class="card" style="padding:6px 18px">
+ <div style="padding:14px 0 10px"><div style="font-weight:800;font-size:16px;margin-bottom:10px">Língua de estudo</div><div class="seg"><span class="on">🇷🇺 Russo</span><span>🇩🇪 Alemão</span><span>🇬🇧 Inglês</span></div></div>
+ <div class="row2"><span>Perguntas por sessão</span><b>15</b></div><div class="row2"><span>Palavras novas por sessão</span><b>5</b></div><div class="row2" style="border:none"><span>Ler a palavra em voz alta</span><b style="color:var(--blue)">Sim</b></div></div></div>${tabs(-1)}`;
+const boards=[['Escolher a língua de estudo','Primeira tela depois do login. Russo, Alemão ou Inglês.',[
+ phone(pick(null),'1ª vez: nada escolhido'),
+ phone(pick(1),'Escolheu Alemão'),
+ phone(home('🇩🇪','Alemão',false,true),'Estudar: sem listas em alemão'),
+ phone(home('🇷🇺','Russo',true,false),'Estudar: Russo (como hoje)'),
+ phone(home('🇷🇺','Russo',true,false)+sheet,'Tocou no chip da língua'),
+ phone(aj,'Ajustes'),
+]]];
+document.getElementById('out').innerHTML=boards.map((b,i)=>`<div class="board A on" id="b${i}"><div class="bh"><h1>${b[0]}</h1><p>${b[1]}</p></div><div class="row">${b[2].join('')}</div><div class="credit" style="margin-top:24px">Desenvolvido por Eduardo Garcia - 2026</div></div>`).join('');
+</script>
+</body>
+</html>
