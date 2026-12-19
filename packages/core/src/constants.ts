@@ -1,5 +1,5 @@
 export const APP_NAME = 'Slovo';
-export const APP_VERSION = '1.0.4';
+export const APP_VERSION = '1.0.5';
 export const CREDIT = 'Desenvolvido por Eduardo Garcia - 2026';
 export const CREDIT_URL = 'https://linkedin.com/in/edugarcya/';
 export const SLOGAN_PT = 'Uma palavra por vez, para sempre.';
@@ -21,3 +21,12 @@ export const RELEASES_REPO = 'edu-poliglota/slovo-releases';
 /** Voz do aparelho para cada idioma das listas. */
 export const VOICES: Record<string, string> = { ru: 'ru-RU', en: 'en-US', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', it: 'it-IT', uk: 'uk-UA' };
 export const LANG_NAMES: Record<string, string> = { ru: 'Russo', en: 'Inglês', es: 'Espanhol', fr: 'Francês', de: 'Alemão', it: 'Italiano', uk: 'Ucraniano' };
+
+/** Línguas que dá para escolher no app (primeira tela depois do login). */
+export const STUDY_LANGS = [
+  { code: 'ru', name: 'Russo', native: 'Русский', flag: '🇷🇺', hello: 'Приве́т! Как дела́?' },
+  { code: 'de', name: 'Alemão', native: 'Deutsch', flag: '🇩🇪', hello: 'Hallo! Wie geht es dir?' },
+  { code: 'en', name: 'Inglês', native: 'English', flag: '🇬🇧', hello: 'Hello! How are you?' },
+] as const;
+export type StudyLang = (typeof STUDY_LANGS)[number]['code'];
+export const studyLang = (code: string | null | undefined) => STUDY_LANGS.find((l) => l.code === code) ?? STUDY_LANGS[0];

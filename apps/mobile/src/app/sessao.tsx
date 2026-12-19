@@ -1,5 +1,5 @@
 import {
-  buildOptions, buildSession, clozeFor, colors as c, levelOf, promptText, reviewKey, wordState, type SessionItem,
+  buildOptions, buildSession, clozeFor, colors as c, levelOf, promptText, reviewKey, studyLang, wordState, type SessionItem,
 } from '@slovo/core';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
@@ -144,7 +144,7 @@ export default function Sessao() {
           </View>
         ) : (
         <View style={st.hero}>
-          <Text style={st.heroLabel}>{isRu ? (list?.name ?? 'Russo → Português').toUpperCase() : 'PORTUGUÊS → RUSSO'}</Text>
+          <Text style={st.heroLabel}>{isRu ? (list?.name ?? `${studyLang(lang).name} → Português`).toUpperCase() : `PORTUGUÊS → ${studyLang(lang).name.toUpperCase()}`}</Text>
           <Text style={[st.word, !isRu && { fontSize: 40 }]} adjustsFontSizeToFit numberOfLines={2}>{promptText(w, item.dir)}</Text>
           {isRu ? (
             <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center' }}>
@@ -213,7 +213,7 @@ export default function Sessao() {
           </>
         ) : (
           <>
-            <Text style={st.hint}>{cloze ? 'Escolha a forma que cabe na frase' : isRu ? 'Escolha a tradução' : 'Escolha a palavra em russo'}</Text>
+            <Text style={st.hint}>{cloze ? 'Escolha a forma que cabe na frase' : isRu ? 'Escolha a tradução' : `Escolha a palavra em ${studyLang(lang).name.toLowerCase()}`}</Text>
             <Btn kind="off" label="Próxima" onPress={() => undefined} disabled />
           </>
         )}

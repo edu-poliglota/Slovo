@@ -1,4 +1,4 @@
-import { colors as c, dayKey, progressStats, repeatedErrors, reviewKey, streak, toSeparate, wordState } from '@slovo/core';
+import { colors as c, studyLang, dayKey, progressStats, repeatedErrors, reviewKey, streak, toSeparate, wordState } from '@slovo/core';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
@@ -50,7 +50,7 @@ export default function Progresso() {
 
   function share() {
     const lines = [
-      'Slovo: meu progresso no russo',
+      `Slovo: meu progresso em ${studyLang(store.language).name.toLowerCase()}`,
       `Palavras: ${stats.total} (${stats.dominada} dominadas, ${stats.aprendendo} aprendendo, ${stats.nova} novas)`,
       `Dias seguidos: ${days}`,
       `Últimos 7 dias: ${week.right} ${week.right === 1 ? 'acerto' : 'acertos'} e ${week.wrong} ${week.wrong === 1 ? 'erro' : 'erros'}`,

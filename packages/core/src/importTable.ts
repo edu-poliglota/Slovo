@@ -57,7 +57,8 @@ type Col = 'ru' | 'pt' | 'phrase' | 'x';
 function headerColumns(cells: string[]): Col[] | null {
   const m = cells.map((c): Col | null => {
     const s = c.toLowerCase();
-    if (/russo|рус/.test(s)) return 'ru';
+    // Coluna da palavra estudada (russo, alemão ou inglês).
+    if (/russo|рус|alem|deutsch|ingl|english/.test(s)) return 'ru';
     if (/portugu|tradu|significado/.test(s)) return 'pt';
     if (/frase|exemplo|contexto/.test(s)) return 'phrase';
     if (/palavra/.test(s)) return 'ru';
@@ -90,7 +91,7 @@ export function parseGrid(grid: string[][], title = ''): ParsedTable {
       key: plainKey(ru.main),
       problems: [],
     };
-    if (!row.term) row.problems.push('Falta a palavra em russo');
+    if (!row.term) row.problems.push('Falta a palavra');
     if (!row.translation) row.problems.push('Falta a tradução');
     if (row.key && seen.has(row.key)) row.problems.push('Repetida nesta tabela');
     seen.add(row.key);

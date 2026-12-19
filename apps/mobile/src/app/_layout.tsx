@@ -7,10 +7,11 @@ import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CrashScreen } from '@/components/CrashScreen';
+import { LanguagePick } from '@/components/LanguagePick';
 import { TabBar } from '@/components/TabBar';
 import { UpdatePrompt } from '@/components/UpdatePrompt';
 import { Welcome } from '@/components/Welcome';
-import { AppProvider, useApp } from '@/lib/app';
+import { AppProvider, useApp, useStore } from '@/lib/app';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -18,6 +19,7 @@ const ROUTES = ['index', 'palavras', 'progresso', 'ajustes', 'sessao', 'separar'
 
 function Root() {
   const { ready } = useApp();
+  const store = useStore();
   // Boas-vindas toda vez que o app abre.
   const [welcome, setWelcome] = useState(true);
   useEffect(() => {
@@ -41,7 +43,7 @@ function Root() {
           <Tabs.Screen key={name} name={name} />
         ))}
       </Tabs>
-      {welcome ? <Welcome onEnter={() => setWelcome(false)} /> : <UpdatePrompt />}
+      {welcome ? <Welcome onEnter={() => setWelcome(false)} /> : !store.settings.language ? <LanguagePick /> : <UpdatePrompt />}
     </>
   );
 }

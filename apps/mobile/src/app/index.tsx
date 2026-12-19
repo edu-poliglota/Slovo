@@ -1,7 +1,8 @@
-import { buildSession, colors as c, quoteOfDay, sessionCounts, streak } from '@slovo/core';
+import { buildSession, colors as c, quoteOfDay, SITE_URL, sessionCounts, streak, studyLang } from '@slovo/core';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
+import { LanguageChip } from '@/components/LanguagePick';
 import { Btn, Card, Screen } from '@/components/ui';
 import { useStore } from '@/lib/app';
 import { describeReminder, getReminder, type ReminderSettings } from '@/lib/reminder';
@@ -15,6 +16,7 @@ export default function Estudar() {
     }, []),
   );
   const q = quoteOfDay();
+  const lang = studyLang(store.language);
   const { settings, words, reviews } = store;
   const items = useMemo(
     () => buildSession(words, reviews, new Date(), { size: settings.sessionSize, maxNew: settings.maxNew, listIds: settings.listIds }),
@@ -26,19 +28,24 @@ export default function Estudar() {
   const mastered = useMemo(() => words.filter((w) => (reviews.get(`${w.id}:ru_pt`)?.box ?? 0) >= 5 && (reviews.get(`${w.id}:pt_ru`)?.box ?? 0) >= 5).length, [words, reviews]);
 
   return (
-    <Screen title="Slovo">
-      <Card style={st.quote}>
-        <Text style={st.quoteRu}>{q.ru}</Text>
-        <Text style={st.quotePt}>{q.pt}</Text>
-      </Card>
+    <Screen title="Slovo" right={<LanguageChip />}>
+      {/* Provérbio do dia: só há provérbios em russo. */}
+      {store.language === 'ru' && (
+        <Card style={st.quote}>
+          <Text style={st.quoteRu}>{q.ru}</Text>
+          <Text style={st.quotePt}>{q.pt}</Text>
+        </Card>
+      )}
 
       {words.length === 0 ? (
-        <Card>
-          <Text style={st.emptyH}>Nenhuma palavra ainda</Text>
-          <Text style={st.emptyP}>
-            Cadastre suas palavras no site do Slovo ou cole aqui a tabela do Google Docs ou do Word (Russo | Português | Frase do vídeo).
+        <Card style={{ alignItems: 'center' }}>
+          <Text style={{ fontSize: 40 }}>{lang.flag}</Text>
+          <Text style={[st.emptyH, { textAlign: 'center', marginTop: 6 }]}>Nenhuma lista em {lang.name.toLowerCase()} ainda</Text>
+          <Text style={[st.emptyP, { textAlign: 'center' }]}>
+            Cole uma tabela do Google Docs ou do Word ({lang.name} | Português | Frase) ou importe pelo site.
           </Text>
-          <Btn label="Colar tabela" onPress={() => router.navigate({ pathname: '/palavras', params: { colar: '1' } })} style={{ marginTop: 14 }} />
+          <Btn label="Colar tabela" onPress={() => router.navigate({ pathname: '/palavras', params: { colar: '1' } })} style={{ marginTop: 14, alignSelf: 'stretch' }} />
+          <Btn kind="white" label="Abrir o site" onPress={() => void Linking.openURL(SITE_URL)} style={{ marginTop: 8, alignSelf: 'stretch' }} />
         </Card>
       ) : (
         <Card hero>

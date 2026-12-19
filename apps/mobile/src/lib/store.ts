@@ -13,8 +13,10 @@ export interface Settings {
   autoSpeak: boolean;
   /** Listas escolhidas para estudar (vazio = todas). */
   listIds: string[];
+  /** Língua de estudo (ru, de, en). null = ainda não escolheu: o app pergunta logo depois do login. */
+  language: string | null;
 }
-export const DEFAULT_SETTINGS: Settings = { sessionSize: 15, maxNew: 5, autoSpeak: true, listIds: [] };
+export const DEFAULT_SETTINGS: Settings = { sessionSize: 15, maxNew: 5, autoSpeak: true, listIds: [], language: null };
 
 interface Data {
   lists: WordList[];
@@ -48,6 +50,8 @@ class Store {
   lastError: string | null = null;
   private cloud: SupabaseClient | null = null;
   private userId: string | null = null;
+  /** Listas e palavras da língua escolhida, refeitas só quando os dados mudam. */
+  private view = { v: -1, lists: [] as WordList[], words: [] as Word[] };
 
   // ---------- leitura ----------
   subscribe = (fn: () => void) => {
@@ -55,12 +59,31 @@ class Store {
     return () => void this.listeners.delete(fn);
   };
   getVersion = () => this.version;
-  get lists() {
+  /** Língua de estudo (russo até escolher). */
+  get language() {
+    return this.settings.language ?? 'ru';
+  }
+  /** Todas as listas, de todas as línguas. */
+  get allLists() {
     return this.data.lists.filter((l) => !l.deleted_at);
   }
+  private refreshView() {
+    if (this.view.v === this.version) return this.view;
+    const lang = this.language;
+    const lists = this.allLists.filter((l) => (l.language || 'ru') === lang);
+    const ids = new Set(lists.map((l) => l.id));
+    // Sem tradução (ou sem a palavra) a palavra não aparece no app.
+    const words = this.data.words.filter((w) => usable(w) && ids.has(w.list_id));
+    this.view = { v: this.version, lists, words };
+    return this.view;
+  }
+  /** Listas da língua escolhida. */
+  get lists() {
+    return this.refreshView().lists;
+  }
+  /** Palavras da língua escolhida. */
   get words() {
-    // Sem tradução (ou sem o russo) a palavra não aparece no app.
-    return this.data.words.filter(usable);
+    return this.refreshView().words;
   }
   get reviews() {
     return this.reviewMap;
@@ -125,6 +148,8 @@ class Store {
   }
 
   setSettings(patch: Partial<Settings>) {
+    // Trocou de língua: a escolha de listas era da outra língua, volta para "todas".
+    if (patch.language && patch.language !== this.settings.language) patch = { ...patch, listIds: [] };
     this.settings = { ...this.settings, ...patch };
     void AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(this.settings));
     this.emit();
@@ -182,7 +207,7 @@ class Store {
       const sb = this.cloud;
       let id = listId;
       if (!id) {
-        const { data, error } = await sb.from('lists').insert({ name: listName, language: 'ru', user_id: this.userId }).select('id').single();
+        const { data, error } = await sb.from('lists').insert({ name: listName, language: this.language, user_id: this.userId }).select('id').single();
         if (error) throw error;
         id = data.id as string;
       }
@@ -197,7 +222,7 @@ class Store {
     }
     let list = listId ? this.data.lists.find((l) => l.id === listId) : undefined;
     if (!list) {
-      list = { id: uuid(), name: listName, language: 'ru', updated_at: new Date().toISOString() };
+      list = { id: uuid(), name: listName, language: this.language, updated_at: new Date().toISOString() };
       this.data.lists = [...this.data.lists, list];
     }
     const lid = list.id;

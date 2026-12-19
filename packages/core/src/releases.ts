@@ -1,6 +1,15 @@
 /** Notas das versões (mais recente primeiro). */
 export const RELEASES: { version: string; date: string; features: string[]; improvements: string[]; fixes: string[] }[] = [
   {
+    version: '1.0.5', date: '2026-12-19',
+    features: [
+      'Escolha a língua de estudo: Russo, Alemão ou Inglês. Cada língua mostra só as próprias listas',
+      'Botão no topo da tela Estudar para trocar de língua; também em Ajustes',
+    ],
+    improvements: ['Colar tabela aceita colunas Alemão ou Inglês'],
+    fixes: [],
+  },
+  {
     version: '1.0.4', date: '2026-12-19',
     features: [
       'Conheço / não conheço (aba Progresso): separe as palavras novas antes de estudar. As que você conhece começam na caixa 4 e voltam em 7 dias para confirmar',

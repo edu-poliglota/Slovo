@@ -1,4 +1,4 @@
-import { colors as c, decodePhrase, levelOf, notesWithoutLevel, parseText, plainKey, reviewKey, SITE_URL, wordState, type ParsedTable, type Word } from '@slovo/core';
+import { colors as c, studyLang, decodePhrase, levelOf, notesWithoutLevel, parseText, plainKey, reviewKey, SITE_URL, wordState, type ParsedTable, type Word } from '@slovo/core';
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -91,7 +91,7 @@ function PasteModal({ onClose }: { onClose(): void }) {
             <Icon d={ICONS.close} />
           </Pressable>
         </View>
-        <Text style={st.p}>Copie a tabela do Google Docs ou do Word (com o título acima) e cole aqui. Colunas: Russo | Português | Frase do vídeo.</Text>
+        <Text style={st.p}>Copie a tabela do Google Docs ou do Word (com o título acima) e cole aqui. Colunas: {studyLang(store.language).name} | Português | Frase do vídeo.</Text>
         <Btn kind="white" label="Colar da área de transferência" icon={<Icon d={ICONS.paste} color={c.pri} />} onPress={async () => read(await Clipboard.getStringAsync())} />
         <TextInput
           value={text}
@@ -175,7 +175,10 @@ export default function Palavras() {
     <Screen title="Palavras" overlay={<Toast text={toast} />}>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Btn label="Colar tabela" onPress={() => setPaste(true)} style={{ flex: 1 }} icon={<Icon d={ICONS.paste} color="#fff" />} />
-        <Btn kind="white" label="Do YouTube" onPress={() => void Linking.openURL(`${SITE_URL}/importar?aba=youtube`)} icon={<Icon d={ICONS.play} color={c.pri} />} />
+        {/* Importar do YouTube usa o dicionário russo; alemão e inglês ainda não têm. */}
+        {store.language === 'ru' && (
+          <Btn kind="white" label="Do YouTube" onPress={() => void Linking.openURL(`${SITE_URL}/importar?aba=youtube`)} icon={<Icon d={ICONS.play} color={c.pri} />} />
+        )}
         {user && (
           <Btn kind="white" label={store.sync === 'syncing' ? '…' : 'Atualizar'} onPress={() => void store.syncNow()} icon={<Icon d={ICONS.sync} color={c.pri} />} />
         )}
@@ -183,7 +186,7 @@ export default function Palavras() {
       {user && store.sync === 'offline' && <Text style={st.p}>Sem internet: mostrando o que já está no celular.</Text>}
       {user && store.sync === 'error' && <Text style={[st.p, { color: c.bad }]}>Não foi possível sincronizar agora.</Text>}
 
-      <TextInput value={q} onChangeText={setQ} placeholder="Buscar em russo ou português" placeholderTextColor={c.mute} style={st.search} />
+      <TextInput value={q} onChangeText={setQ} placeholder={`Buscar em ${studyLang(store.language).name.toLowerCase()} ou português`} placeholderTextColor={c.mute} style={st.search} />
 
       {k ? (
         <Card style={{ padding: 6 }}>

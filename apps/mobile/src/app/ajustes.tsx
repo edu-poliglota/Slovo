@@ -1,4 +1,4 @@
-import { APP_VERSION, colors as c, RELEASES, SITE_URL } from '@slovo/core';
+import { APP_VERSION, colors as c, RELEASES, SITE_URL, STUDY_LANGS, studyLang } from '@slovo/core';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
@@ -41,13 +41,14 @@ export default function Ajustes() {
   const [voice, setVoice] = useState<'?' | 'ok' | 'none'>('?');
   const [busy, setBusy] = useState(false);
   const [upd, setUpd] = useState<string | null>(null);
+  const lang = studyLang(store.language);
 
   useFocusEffect(
     useCallback(() => {
       void getReminder().then(setRem);
       resetVoices();
-      void findVoice('ru').then((v) => setVoice(v ? 'ok' : 'none'));
-    }, []),
+      void findVoice(store.language).then((v) => setVoice(v ? 'ok' : 'none'));
+    }, [store.language]), // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   async function setReminder(next: ReminderSettings) {
@@ -131,6 +132,11 @@ export default function Ajustes() {
         {remMsg && <Text style={[st.p, { color: c.bad }]}>{remMsg}</Text>}
       </Section>
 
+      <Section title="Língua de estudo">
+        <Segmented value={store.language} options={STUDY_LANGS.map((l) => ({ v: l.code as string, label: `${l.flag} ${l.name}` }))} onChange={(v) => store.setSettings({ language: v })} />
+        <Text style={st.p}>Você vê só as listas dessa língua. O progresso de cada uma fica guardado.</Text>
+      </Section>
+
       <Section title="Sessão">
         <Text style={st.label}>Perguntas por sessão</Text>
         <Segmented value={store.settings.sessionSize} options={[10, 15, 20, 30].map((v) => ({ v, label: String(v) }))} onChange={(v) => store.setSettings({ sessionSize: v })} />
@@ -160,17 +166,17 @@ export default function Ajustes() {
         )}
       </Section>
 
-      <Section title="Voz em russo">
+      <Section title={`Voz em ${lang.name.toLowerCase()}`}>
         <View style={st.line}>
           <Text style={[st.p, { flex: 1, color: c.ink }]}>Ler a palavra ao aparecer</Text>
           <Switch value={store.settings.autoSpeak} onValueChange={(v) => store.setSettings({ autoSpeak: v })} trackColor={{ true: c.pri, false: c.line }} thumbColor="#fff" />
         </View>
-        <Btn kind="white" label="Testar: Приве́т! Как дела́?" onPress={() => void speak('Приве́т! Как дела́?', 'ru')} icon={<Icon d={ICONS.speaker} color={c.pri} />} />
+        <Btn kind="white" label={`Testar: ${lang.hello}`} onPress={() => void speak(lang.hello, lang.code)} icon={<Icon d={ICONS.speaker} color={c.pri} />} />
         {voice === 'none' && Platform.OS === 'android' && (
           <View style={st.warn}>
-            <Text style={{ fontWeight: '800', color: '#7A5500' }}>Voz russa não encontrada</Text>
+            <Text style={{ fontWeight: '800', color: '#7A5500' }}>Voz em {lang.name.toLowerCase()} não encontrada</Text>
             <Text style={{ color: '#7A5500', marginTop: 4, lineHeight: 20 }}>
-              Configurações do Android → Sistema → Idiomas → Saída de texto para fala → engrenagem do Google → Instalar dados de voz → Russo.
+              Configurações do Android → Sistema → Idiomas → Saída de texto para fala → engrenagem do Google → Instalar dados de voz → {lang.name}.
             </Text>
           </View>
         )}

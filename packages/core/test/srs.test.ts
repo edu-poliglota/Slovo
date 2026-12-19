@@ -199,3 +199,10 @@ test('separar: conheço vai para a caixa 4 nos dois sentidos; não conheço cont
   const later = buildSession(ws, reviews, new Date(now.getTime() + 8 * 86400000), { size: 10, maxNew: 5 });
   assert.ok(later.some((i) => i.word.id === 'w1' && i.kind === 'revisao'));
 });
+
+test('tabela em alemão ou inglês: cabeçalho reconhecido e palavras lidas', () => {
+  const de = parseText('Tiere\nAlemão\tPortuguês\tFrase\nder Hund\tcachorro\tDer Hund schläft.\ndie Katze\tgato\t');
+  assert.deepEqual(de.rows.map((r) => [r.term, r.translation, r.problems.length]), [['der Hund', 'cachorro', 0], ['die Katze', 'gato', 0]]);
+  const en = parseText('Animals\nInglês\tPortuguês\ndog\tcachorro');
+  assert.deepEqual(en.rows.map((r) => [r.term, r.translation]), [['dog', 'cachorro']]);
+});
