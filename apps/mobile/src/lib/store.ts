@@ -150,9 +150,12 @@ class Store {
   setSettings(patch: Partial<Settings>) {
     // Trocou de língua: a escolha de listas era da outra língua, volta para "todas".
     if (patch.language && patch.language !== this.settings.language) patch = { ...patch, listIds: [] };
+    const changedLang = !!patch.language && patch.language !== this.settings.language;
     this.settings = { ...this.settings, ...patch };
     void AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(this.settings));
     this.emit();
+    // Com conta, a língua vai para a conta: o site usa a mesma.
+    if (changedLang && this.cloud) void this.cloud.auth.updateUser({ data: { slovo_language: patch.language } }).catch(() => undefined);
   }
 
   // ---------- estudo ----------
@@ -315,6 +318,12 @@ class Store {
     const { data } = await sb.auth.getUser();
     const videos = data.user?.user_metadata?.['slovo_videos'];
     if (videos && typeof videos === 'object') this.data.videos = videos as Record<string, SavedVideo>;
+    // Língua escolhida no site (ou em outro celular) vale aqui também.
+    const lang = data.user?.user_metadata?.['slovo_language'];
+    if (typeof lang === 'string' && lang !== this.settings.language) {
+      this.settings = { ...this.settings, language: lang, listIds: [] };
+      void AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(this.settings));
+    }
   }
 
   private async pull(sb: SupabaseClient) {

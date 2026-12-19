@@ -5,6 +5,7 @@ export const RELEASES: { version: string; date: string; features: string[]; impr
     features: [
       'Escolha a língua de estudo: Russo, Alemão ou Inglês. Cada língua mostra só as próprias listas',
       'Botão no topo da tela Estudar para trocar de língua; também em Ajustes',
+      'Com conta, a língua escolhida vale no app e no site',
     ],
     improvements: ['Colar tabela aceita colunas Alemão ou Inglês'],
     fixes: [],
