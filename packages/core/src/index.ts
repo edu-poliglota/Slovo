@@ -8,3 +8,4 @@ export * from './releases.ts';
 export * from './version.ts';
 export * from './id.ts';
 export * from './phrase.ts';
+export * from './separate.ts';

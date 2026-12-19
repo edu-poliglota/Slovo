@@ -2,7 +2,7 @@
 // Com login Google, baixa as listas do site e envia as revisões por uma fila.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  answer as srsAnswer, dayKey, plainKey, reviewKey, usable, uuid, videoKey,
+  answer as srsAnswer, dayKey, separateReviews, plainKey, reviewKey, usable, uuid, videoKey,
   type Direction, type ParsedRow, type Review, type SavedVideo, type Word, type WordList,
 } from '@slovo/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -26,8 +26,10 @@ interface Data {
   lastPull: string | null;
   /** Vídeo do YouTube de cada lista importada pelo site (chave: nome-base sem acento). */
   videos?: Record<string, SavedVideo>;
+  /** Separação "conheço / não conheço" feita neste celular (só para mostrar as contas em Progresso). */
+  marks?: Record<string, 'k' | 'n'>;
 }
-const EMPTY: Data = { lists: [], words: [], reviews: {}, studyDays: [], queue: [], lastPull: null, videos: {} };
+const EMPTY: Data = { lists: [], words: [], reviews: {}, studyDays: [], queue: [], lastPull: null, videos: {}, marks: {} };
 
 const dataKey = (owner: string) => `slovo:data:${owner}`;
 const SETTINGS_KEY = 'slovo:settings';
@@ -65,6 +67,9 @@ class Store {
   }
   get studyDays() {
     return this.data.studyDays;
+  }
+  get marks() {
+    return this.data.marks ?? {};
   }
   get pending() {
     return this.data.queue.length;
@@ -136,6 +141,38 @@ class Store {
     this.change();
   }
 
+  /** Grava a separação "conheço / não conheço". Palavra já estudada não muda. */
+  separate(marks: { word: Word; known: boolean }[]) {
+    if (!marks.length) return;
+    const now = new Date();
+    const m = { ...(this.data.marks ?? {}) };
+    for (const { word, known } of marks) {
+      if (this.data.reviews[reviewKey(word.id, 'ru_pt')] || this.data.reviews[reviewKey(word.id, 'pt_ru')]) continue;
+      for (const r of separateReviews(word.id, known, now)) {
+        const k = reviewKey(r.word_id, r.direction);
+        this.data.reviews[k] = r;
+        if (this.cloud && !this.data.queue.includes(k)) this.data.queue.push(k);
+      }
+      m[word.id] = known ? 'k' : 'n';
+    }
+    this.data.marks = m;
+    this.change();
+    void this.syncNow();
+  }
+
+  /** Exclui a lista (com conta: no site também, marcando deleted_at como o site faz). */
+  async deleteList(id: string) {
+    if (this.cloud) {
+      const sb = this.cloud;
+      const at = new Date().toISOString();
+      const w = await sb.from('words').update({ deleted_at: at }).eq('list_id', id).is('deleted_at', null);
+      if (w.error) throw w.error;
+      const l = await sb.from('lists').update({ deleted_at: at }).eq('id', id).is('deleted_at', null);
+      if (l.error) throw l.error;
+    }
+    this.deleteListLocal(id);
+  }
+
   // ---------- importar (colar tabela no app) ----------
   /** Salva as linhas prontas numa lista (nova ou existente). Com login, grava direto na nuvem. */
   async importRows(listName: string, rows: ParsedRow[], listId?: string): Promise<number> {
@@ -179,12 +216,14 @@ class Store {
     return ready.length;
   }
 
-  /** Só no modo sem conta (com conta, exclui-se pelo site). */
+  /** Tira a lista deste celular (com o progresso dela). */
   deleteListLocal(id: string) {
     const ids = new Set(this.data.words.filter((w) => w.list_id === id).map((w) => w.id));
     this.data.lists = this.data.lists.filter((l) => l.id !== id);
     this.data.words = this.data.words.filter((w) => w.list_id !== id);
     for (const k of Object.keys(this.data.reviews)) if (ids.has(k.split(':')[0])) delete this.data.reviews[k];
+    this.data.queue = this.data.queue.filter((k) => !ids.has(k.split(':')[0]));
+    if (this.data.marks) for (const k of ids) delete this.data.marks[k];
     this.change();
   }
 

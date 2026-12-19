@@ -4,7 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Btn, Card, Icon, ICONS, LevelBadge, Phrase, PhraseCard, Screen, VideoCard } from '@/components/ui';
+import { Btn, Card, Icon, ICONS, LevelBadge, Phrase, PhraseCard, Screen, Toast, VideoCard } from '@/components/ui';
 import { useApp, useStore } from '@/lib/app';
 import { speak } from '@/lib/speech';
 
@@ -143,6 +143,22 @@ export default function Palavras() {
   useEffect(() => {
     if (params.colar === '1') setPaste(true);
   }, [params.colar]);
+  const [toast, setToast] = useState<string | null>(null);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  async function removeList(id: string, name: string) {
+    try {
+      await store.deleteList(id);
+      setOpenList(null);
+      setToast(`Lista "${name}" excluída`);
+    } catch {
+      Alert.alert('Não foi possível excluir', 'Confira a internet e tente de novo.');
+    }
+  }
 
   const byList = useMemo(() => {
     const m = new Map<string, Word[]>();
@@ -156,7 +172,7 @@ export default function Palavras() {
   const box = (w: Word, d: 'ru_pt' | 'pt_ru') => store.reviews.get(reviewKey(w.id, d))?.box ?? 0;
 
   return (
-    <Screen title="Palavras">
+    <Screen title="Palavras" overlay={<Toast text={toast} />}>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Btn label="Colar tabela" onPress={() => setPaste(true)} style={{ flex: 1 }} icon={<Icon d={ICONS.paste} color="#fff" />} />
         <Btn kind="white" label="Do YouTube" onPress={() => void Linking.openURL(`${SITE_URL}/importar?aba=youtube`)} icon={<Icon d={ICONS.play} color={c.pri} />} />
@@ -214,19 +230,21 @@ export default function Palavras() {
                   {ws.map((w) => (
                     <WordRow key={w.id} w={w} box1={box(w, 'ru_pt')} box2={box(w, 'pt_ru')} videoId={video?.id} />
                   ))}
-                  {!user && (
-                    <Btn
-                      kind="danger"
-                      label="Excluir lista"
-                      onPress={() =>
-                        Alert.alert('Excluir lista?', `"${l.name}" e o progresso dessas palavras saem deste celular.`, [
+                  <Btn
+                    kind="danger"
+                    label="Excluir lista"
+                    onPress={() =>
+                      Alert.alert(
+                        'Excluir lista?',
+                        `"${l.name}" sai ${user ? 'do app e do site' : 'deste celular'}, com o progresso dessas ${ws.length} palavras. Não dá para desfazer.`,
+                        [
                           { text: 'Cancelar', style: 'cancel' },
-                          { text: 'Excluir', style: 'destructive', onPress: () => store.deleteListLocal(l.id) },
-                        ])
-                      }
-                      style={{ marginTop: 6 }}
-                    />
-                  )}
+                          { text: 'Excluir', style: 'destructive', onPress: () => void removeList(l.id, l.name) },
+                        ],
+                      )
+                    }
+                    style={{ marginTop: 6 }}
+                  />
                 </View>
               )}
             </Card>

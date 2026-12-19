@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { answer, intervalDays, boxAfterWrong, buildCloze, clozeFor, buildOptions, buildSession, reviewKey, streak, progressStats, repeatedErrors } from '../src/srs.ts';
 import { parseText, splitRussian } from '../src/importTable.ts';
 import { decodePhrase, encodePhrase, levelOf, videoKey } from '../src/phrase.ts';
+import { separateReviews, toSeparate } from '../src/separate.ts';
 import type { Review, Word } from '../src/types.ts';
 
 const w = (i: number, list = 'L1', term = `слово${i}`, tr = `palavra${i}`): Word => ({ id: `w${i}`, list_id: list, term, term_notes: '', translation: tr, translation_notes: '', phrase: '', key: term, position: i });
@@ -181,4 +182,20 @@ test('palavra sem tradução não entra na sessão nem nas alternativas', () => 
   const { options } = buildOptions(ws[0], 'ru_pt', ws, () => 0.3);
   assert.ok(!options.includes('  ') && !options.includes(''));
   assert.equal(progressStats(ws, new Map()).total, 5);
+});
+
+test('separar: conheço vai para a caixa 4 nos dois sentidos; não conheço continua nova', () => {
+  const now = new Date('2026-01-10T12:00:00Z');
+  const ws = [w(1, 'L1', 'кот', 'gato'), w(2, 'L1', 'пёс', 'cão'), w(3, 'L1', 'дом', 'casa')];
+  const known = separateReviews('w1', true, now, () => 0.5);
+  assert.deepEqual(known.map((r) => [r.direction, r.box]), [['ru_pt', 4], ['pt_ru', 4]]);
+  assert.equal(Date.parse(known[0].due_at) - now.getTime(), 7 * 86400000);
+  const unknown = separateReviews('w2', false, now);
+  const reviews = new Map([...known, ...unknown].map((r) => [reviewKey(r.word_id, r.direction), r]));
+  assert.deepEqual(toSeparate(ws, reviews).map((w) => w.id), ['w3']);
+  // Estudo igual: a "não conheço" entra como nova; a "conheço" só volta quando vencer.
+  const s = buildSession(ws, reviews, now, { size: 10, maxNew: 5 });
+  assert.deepEqual(s.map((i) => [i.word.id, i.kind]).sort(), [['w2', 'nova'], ['w3', 'nova']]);
+  const later = buildSession(ws, reviews, new Date(now.getTime() + 8 * 86400000), { size: 10, maxNew: 5 });
+  assert.ok(later.some((i) => i.word.id === 'w1' && i.kind === 'revisao'));
 });

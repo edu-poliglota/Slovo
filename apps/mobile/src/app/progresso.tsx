@@ -1,6 +1,7 @@
-import { colors as c, dayKey, progressStats, repeatedErrors, reviewKey, streak, wordState } from '@slovo/core';
+import { colors as c, dayKey, progressStats, repeatedErrors, reviewKey, streak, toSeparate, wordState } from '@slovo/core';
+import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { Share, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { Btn, Card, Icon, ICONS, Phrase, Screen } from '@/components/ui';
 import { useStore } from '@/lib/app';
 
@@ -21,6 +22,24 @@ export default function Progresso() {
       else right++;
     }
     return { right, wrong };
+  }, [v]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Conheço / não conheço: palavras novas por lista e o que já foi separado neste celular.
+  const sep = useMemo(() => {
+    const left = toSeparate(words, reviews);
+    const marks = store.marks;
+    const alive = new Set(words.map((w) => w.id));
+    let k = 0;
+    let n = 0;
+    for (const [id, m] of Object.entries(marks)) if (alive.has(id)) m === 'k' ? k++ : n++;
+    const rows = lists
+      .map((l) => {
+        const ids = words.filter((w) => w.list_id === l.id).map((w) => w.id);
+        const lk = ids.filter((id) => marks[id] === 'k').length;
+        const ln = ids.filter((id) => marks[id] === 'n').length;
+        return { list: l, left: left.filter((w) => w.list_id === l.id).length, k: lk, n: ln };
+      })
+      .filter((x) => x.left > 0 || x.k + x.n > 0);
+    return { k, n, rows };
   }, [v]); // eslint-disable-line react-hooks/exhaustive-deps
   const days = streak(store.studyDays);
   const last7 = Array.from({ length: 7 }, (_, i) => {
@@ -59,6 +78,45 @@ export default function Progresso() {
           <Text style={st.bigL}>Novas</Text>
         </Card>
       </View>
+
+      <Card>
+        <Text style={st.h2}>Conheço / não conheço</Text>
+        {sep.rows.some((x) => x.left) && (
+          <Text style={[st.p, { marginTop: 4 }]}>Separe as palavras novas antes de estudar. As que você conhece adiantam a memorização.</Text>
+        )}
+        {sep.k + sep.n > 0 && (
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+            <Text style={[st.pill, { backgroundColor: c.okSoft, color: c.okText }]}>✓ Conheço {sep.k}</Text>
+            <Text style={[st.pill, { backgroundColor: c.badSoft, color: c.badText }]}>✗ Não conheço {sep.n}</Text>
+          </View>
+        )}
+        {!sep.rows.some((x) => x.left) && (
+          <Text style={[st.p, { marginTop: 10 }]}>Nenhuma palavra nova para separar. Importe uma lista nova pelo site ou pelo YouTube.</Text>
+        )}
+        <View style={{ gap: 12, marginTop: 14 }}>
+          {sep.rows.map((x) => (
+            <View key={x.list.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 15, fontWeight: '700', color: c.ink }}>{x.list.name}</Text>
+                {x.left > 0 ? (
+                  <Text style={{ fontSize: 13, color: c.mute }}>{x.left} para separar</Text>
+                ) : (
+                  <Text style={{ fontSize: 13, color: c.ok, fontWeight: '600' }}>✓ Separada: {x.k} conheço · {x.n} não</Text>
+                )}
+              </View>
+              {x.left > 0 && (
+                <Pressable
+                  onPress={() => router.navigate({ pathname: '/separar', params: { lista: x.list.id } })}
+                  style={({ pressed }) => [st.sepBtn, pressed && { opacity: 0.8 }]}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Separar ${x.list.name}`}>
+                  <Text style={st.sepBtnT}>Separar</Text>
+                </Pressable>
+              )}
+            </View>
+          ))}
+        </View>
+      </Card>
 
       <Card>
         <Text style={st.h2}>Últimos 7 dias</Text>
@@ -134,6 +192,9 @@ const st = StyleSheet.create({
   term: { fontSize: 18, fontWeight: '800', color: c.ink },
   tr: { fontSize: 15, fontWeight: '500', color: c.mute },
   errN: { fontSize: 15, fontWeight: '800', color: c.bad, backgroundColor: c.badSoft, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: 'hidden' },
+  pill: { fontSize: 13, fontWeight: '700', paddingHorizontal: 9, paddingVertical: 5, borderRadius: 8, overflow: 'hidden' },
+  sepBtn: { backgroundColor: c.pri, borderRadius: 12, paddingHorizontal: 16, minHeight: 40, justifyContent: 'center' },
+  sepBtnT: { color: '#fff', fontWeight: '800', fontSize: 15 },
   track: { height: 10, borderRadius: 6, backgroundColor: c.soft, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: c.ok, borderRadius: 6 },
 });

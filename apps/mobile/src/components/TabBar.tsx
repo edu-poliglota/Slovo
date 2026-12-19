@@ -14,7 +14,7 @@ const TABS: Record<string, { label: string; icon: string; circle?: boolean }> = 
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const current = state.routes[state.index]?.name;
-  if (current === 'sessao') return null;
+  if (current === 'sessao' || current === 'separar') return null;
   return (
     <View style={[st.bar, { paddingBottom: insets.bottom + 8 }]}>
       {state.routes.map((route, i) => {

@@ -44,9 +44,10 @@ function GearButton() {
 }
 
 /** Tela padrão: título "Slovo" (ou outro) e engrenagem no canto, conteúdo rolável e crédito no fim. */
-export function Screen({ title, children, settings = true, right }: { title: string; children: ReactNode; settings?: boolean; right?: ReactNode }) {
+export function Screen({ title, children, settings = true, right, overlay }: { title: string; children: ReactNode; settings?: boolean; right?: ReactNode; overlay?: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
+    <View style={{ flex: 1 }}>
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[s.screen, { paddingTop: insets.top + 14 }]} keyboardShouldPersistTaps="handled">
       <View style={s.head}>
         <Text style={s.h1} accessibilityRole="header">{title}</Text>
@@ -56,6 +57,18 @@ export function Screen({ title, children, settings = true, right }: { title: str
       <View style={{ flex: 1, gap: 14 }}>{children}</View>
       <Credit />
     </ScrollView>
+    {overlay}
+    </View>
+  );
+}
+
+/** Aviso curto no pé da tela (some sozinho). */
+export function Toast({ text }: { text: string | null }) {
+  if (!text) return null;
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: 20, right: 20, bottom: 20, backgroundColor: c.ink, borderRadius: 14, padding: 14 }}>
+      <Text style={{ color: '#fff', fontWeight: '600', fontSize: 15 }}>{text}</Text>
+    </View>
   );
 }
 

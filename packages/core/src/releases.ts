@@ -1,6 +1,21 @@
 /** Notas das versões (mais recente primeiro). */
 export const RELEASES: { version: string; date: string; features: string[]; improvements: string[]; fixes: string[] }[] = [
   {
+    version: '1.0.4', date: '2026-12-19',
+    features: [
+      'Conheço / não conheço (aba Progresso): separe as palavras novas antes de estudar. As que você conhece começam na caixa 4 e voltam em 7 dias para confirmar',
+      'Excluir lista também com conta: a lista sai do app e do site',
+    ],
+    improvements: ['O estudo continua igual: 5 alternativas, nos dois sentidos'],
+    fixes: [],
+  },
+  {
+    version: '1.0.3', date: '2026-12-19',
+    features: [],
+    improvements: [],
+    fixes: ['Palavra sem tradução não aparece mais no app'],
+  },
+  {
     version: '1.0.2', date: '2026-12-16',
     features: [
       'Nova pergunta "Complete a frase do vídeo" para palavras já firmes: escolha a forma certa da palavra na frase',

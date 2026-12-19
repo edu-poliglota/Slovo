@@ -14,7 +14,7 @@ import { AppProvider, useApp } from '@/lib/app';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
-const ROUTES = ['index', 'palavras', 'progresso', 'ajustes', 'sessao', 'auth/callback'] as const;
+const ROUTES = ['index', 'palavras', 'progresso', 'ajustes', 'sessao', 'separar', 'auth/callback'] as const;
 
 function Root() {
   const { ready } = useApp();
