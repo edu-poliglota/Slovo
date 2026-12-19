@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="vivid.css">
+<style>
+.board{width:auto}
+#app .row{gap:40px}
+/* site */
+#site{display:none;width:1280px;height:800px;background:var(--bg);font-family:Inter}
+#site.on{display:flex;flex-direction:column}
+.nav{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 32px;gap:36px}
+.nav .logo{font-size:24px}
+.nav a{font-weight:600;color:var(--mut);font-size:15px;text-decoration:none;height:64px;display:flex;align-items:center}
+.nav a.on{color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
+.wrap{flex:1;display:flex;gap:24px;padding:24px 32px 0;min-height:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
+h2{font-family:'Space Grotesk';font-size:22px;margin-bottom:4px}
+.sub{color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.3px;padding:9px 10px;border-bottom:1px solid var(--line);text-transform:uppercase}
+td{padding:10px;border-bottom:1px solid #EEF0F5;vertical-align:top}
+td.w{font-weight:700;font-size:15px}
+td.n{color:var(--mut);font-size:12.5px;font-weight:500}
+td.ru:not(.w){font-weight:500}
+.st{width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
+tr.warn td{background:#FFF8E6}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}
+.ru,.ru *{font-family:"Noto Sans",Inter,sans-serif!important}
+.lv{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.l1{background:#C8F0D6;color:#0B5E33}.l2{background:#FFF1CC;color:#8A5A00}.l3{background:#FFD9E0;color:#9B1C3A}
+.tm{display:inline-block;font-family:Inter!important;font-size:11.5px;font-weight:700;color:var(--blue);background:var(--soft);border-radius:6px;padding:2px 6px;margin-right:6px}
+.ck{width:18px;height:18px;border-radius:5px;background:var(--blue);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.ck.off{background:#fff;border:2px solid #B9C2F0}
+.thumb{background:linear-gradient(135deg,#2B2F45,#4A4F70);border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative}
+.thumb:after{content:"";border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:4px}
+.tab2{padding:8px 16px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mut)}
+.tab2.on{background:var(--blue);color:#fff}
+.sense{display:inline-block;border:1.5px solid #B9C2F0;border-radius:8px;padding:1px 8px;margin:2px 4px 2px 0;font-size:12.5px;background:#fff}
+.sense.on{border-color:var(--blue);background:var(--soft);font-weight:700;color:var(--blue)}
+</style>
+</head>
+<body><div class="board A on" id="app">
+  <div class="bh"><h1>Slovo · Vídeo do YouTube no app</h1><p>No app, "Importar do YouTube" abre a página do site já com o link.</p></div>
+  <div class="row"><div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div style="padding:6px 20px 0;display:flex;align-items:center;gap:10px"><span style="font-size:24px;color:var(--mut)">‹</span><div class="ru" style="font-size:22px;font-weight:800">Как мы учи́лись на филфа́ке</div></div>
+    <div style="padding:4px 20px 0 52px;font-size:13px;color:var(--mut)">100 palavras · parte 1 de 2</div>
+    <div style="padding:12px 20px 0"><div style="background:#fff;border:2px solid var(--blue);border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center">
+        <div class="thumb" style="width:96px;height:56px;flex:none"></div>
+        <div style="flex:1"><div style="font-size:12px;font-weight:800;color:var(--blue);letter-spacing:.4px">ASSISTIR AO VÍDEO</div>
+        <div style="font-size:13.5px;color:#3A4060;margin-top:2px">Você já sabe <b>64%</b> das palavras</div>
+        <div style="height:6px;border-radius:6px;background:#E3E6EF;margin-top:6px"><div style="width:64%;height:100%;border-radius:6px;background:var(--ok)"></div></div></div>
+      </div></div>
+    <div style="padding:12px 20px 0;display:flex;gap:6px"><span class="lv l1">Nível 1 · 41</span><span class="lv l2">Nível 2 · 44</span><span class="lv l3">Nível 3 · 15</span></div>
+    <div style="padding:10px 20px 0;display:flex;flex-direction:column;gap:7px">
+      <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px"><span class="lv l1">N1</span><div style="flex:1"><div class="ru" style="font-weight:700;font-size:17px">подру́га</div><div style="font-size:13px;color:var(--mut)">amiga</div></div><span style="font-size:12px;font-weight:700;color:var(--ok)">Dominada</span></div>
+      <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px"><span class="lv l1">N1</span><div style="flex:1"><div class="ru" style="font-weight:700;font-size:17px">учи́ться</div><div style="font-size:13px;color:var(--mut)">estudar</div></div><span style="font-size:12px;font-weight:700;color:var(--ok)">Dominada</span></div>
+      <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px"><span class="lv l1">N1</span><div style="flex:1"><div class="ru" style="font-weight:700;font-size:17px">курс</div><div style="font-size:13px;color:var(--mut)">ano (da faculdade)</div></div><span style="font-size:12px;font-weight:700;color:var(--mut)">Aprendendo</span></div>
+      <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px"><span class="lv l2">N2</span><div style="flex:1"><div class="ru" style="font-weight:700;font-size:17px">факульте́т</div><div style="font-size:13px;color:var(--mut)">faculdade</div></div><span style="font-size:12px;font-weight:700;color:var(--mut)">Aprendendo</span></div>
+      <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px"><span class="lv l2">N2</span><div style="flex:1"><div class="ru" style="font-weight:700;font-size:17px">общежи́тие</div><div style="font-size:13px;color:var(--mut)">alojamento estudantil</div></div><span style="font-size:12px;font-weight:700;color:var(--mut)">Nova</span></div>
+      <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px"><span class="lv l3">N3</span><div style="flex:1"><div class="ru" style="font-weight:700;font-size:17px">зачёт</div><div style="font-size:13px;color:var(--mut)">—</div></div><span style="font-size:12px;font-weight:700;color:var(--mut)">Nova</span></div>
+    </div>
+  </div><div class="cap">Lista do vídeo: cartão para assistir</div></div><div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div style="display:flex;align-items:center;gap:14px;padding:8px 24px 0">
+      <span style="font-size:26px;color:var(--mut)">×</span>
+      <div style="flex:1;height:8px;border-radius:9px;background:#E3E6EF"><div style="width:27%;height:100%;border-radius:9px;background:var(--blue)"></div></div>
+      <span style="font-weight:700;font-size:15px">4/15</span>
+    </div>
+    <div style="padding:12px 20px 0">
+      <div class="card hero" style="padding:14px 20px;text-align:center">
+        <div style="font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.5px">RUSSO → PORTUGUÊS</div>
+        <div class="ru" style="font-size:38px;font-weight:800;margin:2px 0 0">подру́га</div>
+      </div>
+    </div>
+    <div style="padding:10px 20px 0;display:flex;flex-direction:column;gap:7px">
+      <div class="alt" style="height:44px;font-weight:600"><b>A</b>vizinha</div>
+      <div class="alt ok" style="height:44px;font-weight:600"><b>B</b>amiga</div>
+      <div class="alt" style="height:44px;font-weight:600"><b>C</b>colega</div>
+      <div class="alt" style="height:44px;font-weight:600"><b>D</b>irmã</div>
+      <div class="alt" style="height:44px;font-weight:600"><b>E</b>professora</div>
+    </div>
+    <div style="padding:10px 20px 0">
+      <div class="card frase" style="padding:12px 14px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.5px">FRASE DO VÍDEO</span><span style="display:flex;gap:8px;align-items:center"><span class="tm" style="font-size:12.5px;background:#fff">▶ 00:42</span><span style="color:var(--blue)"><svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></span></span></div>
+        <div class="ru" style="font-size:19px;font-weight:600;margin-top:4px">Да́ша — моя́ лу́чшая <span style="color:var(--blue);font-weight:800;border-bottom:2px solid var(--blue)">подру́га</span>.</div>
+        <div style="height:1px;background:#B9C2F0;margin:10px 0 8px"></div>
+        <div style="font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.5px">MAIS EXEMPLOS</div>
+        <div class="ru" style="font-size:15px;margin-top:5px;line-height:1.5">Я встре́тилась с <b>подру́гой</b> в кафе́.<br>Её <b>подру́га</b> живёт в Москве́.<br>У меня́ мно́го <b>подру́г</b>.</div>
+        <div style="font-size:11.5px;color:var(--mut);margin-top:6px">ж · exemplos: Tatoeba (CC BY)</div>
+      </div>
+    </div>
+    <div style="flex:1"></div>
+    <div style="padding:0 20px 24px"><div class="btn bp">Próxima</div></div>
+  </div><div class="cap">Depois da resposta: tempo do vídeo + 3 exemplos</div></div><div><div class="phone">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 24px;gap:16px">
+      <div class="card hero" style="padding:26px;text-align:center">
+        <div style="font-size:13px;font-weight:800;color:var(--blue);letter-spacing:.8px">SESSÃO CONCLUÍDA</div>
+        <div style="font-size:60px;font-weight:900;margin-top:4px">13/15</div>
+        <div style="font-size:16px">Ótimo! <span class="ru">Отли́чно!</span></div>
+      </div>
+      <div style="background:#fff;border:2px solid var(--blue);border-radius:20px;padding:16px">
+        <div class="thumb" style="height:150px"></div>
+        <div class="ru" style="font-weight:800;font-size:17px;margin-top:12px">Как мы учи́лись на филфа́ке</div>
+        <div style="font-size:14px;color:#3A4060;margin-top:4px">Você já sabe as palavras de nível 1. Boa hora para assistir.</div>
+        <div class="btn bp" style="margin-top:12px;height:50px;font-size:16px">▶ Abrir no YouTube</div>
+      </div>
+      <div class="btn bs" style="height:50px;font-size:16px">Voltar ao início</div>
+    </div>
+    <div class="credit" style="padding:0 0 18px">Desenvolvido por Eduardo Garcia - 2026</div>
+  </div><div class="cap">Fim da sessão: sugestão de assistir</div></div></div>
+</div></body></html>

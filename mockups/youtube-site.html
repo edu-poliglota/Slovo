@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="vivid.css">
+<style>
+.board{width:auto}
+#app .row{gap:40px}
+/* site */
+#site{display:none;width:1280px;height:800px;background:var(--bg);font-family:Inter}
+#site.on{display:flex;flex-direction:column}
+.nav{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 32px;gap:36px}
+.nav .logo{font-size:24px}
+.nav a{font-weight:600;color:var(--mut);font-size:15px;text-decoration:none;height:64px;display:flex;align-items:center}
+.nav a.on{color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
+.wrap{flex:1;display:flex;gap:24px;padding:24px 32px 0;min-height:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
+h2{font-family:'Space Grotesk';font-size:22px;margin-bottom:4px}
+.sub{color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.3px;padding:9px 10px;border-bottom:1px solid var(--line);text-transform:uppercase}
+td{padding:10px;border-bottom:1px solid #EEF0F5;vertical-align:top}
+td.w{font-weight:700;font-size:15px}
+td.n{color:var(--mut);font-size:12.5px;font-weight:500}
+td.ru:not(.w){font-weight:500}
+.st{width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
+tr.warn td{background:#FFF8E6}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}
+.ru,.ru *{font-family:"Noto Sans",Inter,sans-serif!important}
+.lv{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.l1{background:#C8F0D6;color:#0B5E33}.l2{background:#FFF1CC;color:#8A5A00}.l3{background:#FFD9E0;color:#9B1C3A}
+.tm{display:inline-block;font-family:Inter!important;font-size:11.5px;font-weight:700;color:var(--blue);background:var(--soft);border-radius:6px;padding:2px 6px;margin-right:6px}
+.ck{width:18px;height:18px;border-radius:5px;background:var(--blue);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.ck.off{background:#fff;border:2px solid #B9C2F0}
+.thumb{background:linear-gradient(135deg,#2B2F45,#4A4F70);border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative}
+.thumb:after{content:"";border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:4px}
+.tab2{padding:8px 16px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mut)}
+.tab2.on{background:var(--blue);color:#fff}
+.sense{display:inline-block;border:1.5px solid #B9C2F0;border-radius:8px;padding:1px 8px;margin:2px 4px 2px 0;font-size:12.5px;background:#fff}
+.sense.on{border-color:var(--blue);background:var(--soft);font-weight:700;color:var(--blue)}
+</style>
+</head>
+<body><div id="site" class="on">
+  <div class="nav">
+    <div class="logo">Slovo</div>
+    <a href="#">Minhas listas</a><a href="#" class="on">Importar</a><a href="#">Progresso</a>
+    <div style="flex:1"></div>
+    <div style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600"><div style="width:34px;height:34px;border-radius:17px;background:var(--soft);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800">E</div>Eduardo</div>
+  </div>
+  <div class="wrap">
+    <div style="width:330px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;align-self:flex-start"><span class="tab2">Google Docs</span><span class="tab2 on">YouTube</span></div>
+      <div class="panel">
+        <h2>1. Link do vídeo</h2>
+        <div style="margin-top:10px;height:42px;border:1.5px solid var(--line);border-radius:12px;display:flex;align-items:center;padding:0 12px;font-size:13px;color:#3A4060">youtube.com/watch?v=…</div>
+        <div style="display:flex;gap:12px;margin-top:12px;align-items:center">
+          <div class="thumb" style="width:112px;height:63px;flex:none"></div>
+          <div style="font-size:13px;line-height:1.4"><b class="ru">Как мы учи́лись на филфа́ке</b><div style="color:var(--mut)">12 min · legenda em russo</div></div>
+        </div>
+        <div style="margin-top:12px;font-size:13px;background:var(--okbg);color:var(--ok);font-weight:600;border-radius:10px;padding:8px 10px">Legenda feita por pessoa ✓</div>
+        <div style="margin-top:10px;font-size:13px;color:var(--mut)">Sem legenda ou deu erro? <u style="color:var(--blue);font-weight:600">Colar a transcrição</u></div>
+      </div>
+      <div class="panel">
+        <h2>2. Lista</h2>
+        <div style="margin-top:10px;height:42px;border:1.5px solid var(--line);border-radius:12px;display:flex;align-items:center;padding:0 12px;font-weight:600" class="ru">Как мы учи́лись на филфа́ке</div>
+        <div style="margin-top:8px;font-size:13px;color:var(--mut)">Até 100 palavras por lista. O link do vídeo fica salvo na lista.</div>
+      </div>
+    </div>
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
+        <div><h2>3. Palavras do vídeo</h2><div class="sub">Substantivos, adjetivos e verbos, na forma de dicionário. Nível pela frequência no russo; as mais frequentes vêm primeiro.</div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;min-width:300px"><span class="lv l1">Nível 1 · 58</span><span class="lv l2">Nível 2 · 61</span><span class="lv l3">Nível 3 · 23</span><span class="tag" style="background:#FFF1CC;color:#9A6B00;font-size:11.5px">12 para revisar</span></div>
+      </div>
+      <div style="margin-top:12px;flex:1;overflow:hidden">
+      <table>
+        <tr><th style="width:28px"></th><th style="width:70px">Nível</th><th>Russo</th><th>Notas</th><th>Português</th><th>Frase do vídeo</th><th style="width:50px;text-align:center">Vezes</th></tr>
+        <tr><td><div class="ck">✓</div></td><td><span class="lv l1">Nível 1</span></td><td class="w ru">подру́га</td><td class="n ru">ж</td><td><b>amiga</b></td><td class="ru"><span class="tm">00:42</span>Да́ша — моя́ лу́чшая подру́га.</td><td style="text-align:center;font-weight:700;color:var(--mut)">4</td></tr>
+<tr><td><div class="ck">✓</div></td><td><span class="lv l1">Nível 1</span></td><td class="w ru">лу́чший</td><td class="n ru">прил.</td><td><b>melhor</b></td><td class="ru"><span class="tm">00:42</span>Да́ша — моя́ лу́чшая подру́га.</td><td style="text-align:center;font-weight:700;color:var(--mut)">2</td></tr>
+<tr><td><div class="ck">✓</div></td><td><span class="lv l1">Nível 1</span></td><td class="w ru">учи́ться</td><td class="n ru">несов.</td><td><b>estudar</b></td><td class="ru"><span class="tm">00:55</span>Мы вме́сте учи́лись в университе́те.</td><td style="text-align:center;font-weight:700;color:var(--mut)">3</td></tr>
+<tr><td><div class="ck">✓</div></td><td><span class="lv l1">Nível 1</span></td><td class="w ru">курс</td><td class="n ru">м</td><td><span class="sense on">ano (da faculdade)</span><span class="sense">curso</span><span class="sense">rumo</span></td><td class="ru"><span class="tm">01:05</span>Мы дру́жим с пе́рвого ку́рса.</td><td style="text-align:center;font-weight:700;color:var(--mut)">2</td></tr>
+<tr><td><div class="ck">✓</div></td><td><span class="lv l2">Nível 2</span></td><td class="w ru">факульте́т</td><td class="n ru">м</td><td><b>faculdade</b></td><td class="ru"><span class="tm">01:10</span>Мы око́нчили филологи́ческий факульте́т.</td><td style="text-align:center;font-weight:700;color:var(--mut)">1</td></tr>
+<tr><td><div class="ck">✓</div></td><td><span class="lv l2">Nível 2</span></td><td class="w ru">око́нчить</td><td class="n ru">сов. · несов. ока́нчивать</td><td><b>concluir</b></td><td class="ru"><span class="tm">01:10</span>Мы око́нчили филологи́ческий факульте́т.</td><td style="text-align:center;font-weight:700;color:var(--mut)">1</td></tr>
+<tr><td><div class="ck">✓</div></td><td><span class="lv l2">Nível 2</span></td><td class="w ru">общежи́тие</td><td class="n ru">ср</td><td><span class="sense on">alojamento estudantil</span><span class="sense">dormitório</span></td><td class="ru"><span class="tm">01:31</span>Пе́рвый год мы жи́ли в общежи́тии.</td><td style="text-align:center;font-weight:700;color:var(--mut)">2</td></tr>
+<tr class="warn"><td><div class="ck">✓</div></td><td><span class="lv l3">Nível 3</span></td><td class="w ru">зачёт</td><td class="n ru">м</td><td><span style="color:#9A6B00;font-weight:700">Para revisar</span> <span style="display:inline-block;margin-left:4px;border:1.5px solid #E0A400;border-radius:8px;padding:1px 9px;background:#fff;color:#9A6B00;font-size:12.5px">Digitar</span></td><td class="ru"><span class="tm">03:20</span>Я так и не сдал зачёт по ла́тыни.</td><td style="text-align:center;font-weight:700;color:var(--mut)">1</td></tr>
+<tr style="opacity:.45"><td><div class="ck off"></div></td><td><span class="lv l1">Nível 1</span></td><td class="w ru">го́род</td><td class="n ru">м</td><td><b>cidade</b></td><td class="ru"><span style="color:var(--mut)">Você desmarcou: já sabe</span></td><td style="text-align:center;font-weight:700;color:var(--mut)">5</td></tr>
+
+      </table>
+      <div style="padding:8px 10px;font-size:13px;color:var(--mut)">+ 133 palavras · cada uma leva também 3 exemplos (do vídeo ou do Tatoeba), mostrados depois da resposta</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--line)">
+        <div style="font-size:13px;color:var(--mut)">Tradução: Wiktionary. Mais de um sentido? Escolha o do vídeo.</div>
+        <div style="display:flex;gap:10px"><div class="btn bs" style="height:46px;padding:0 20px;font-size:15px">Cancelar</div><div class="btn bp" style="height:46px;padding:0 22px;font-size:15px">Salvar 141 palavras · 2 listas</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="credit" style="padding:12px 0">Desenvolvido por Eduardo Garcia - 2026</div>
+</div></body></html>
