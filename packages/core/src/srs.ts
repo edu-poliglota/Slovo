@@ -1,6 +1,7 @@
 // Slovo — repetição em caixas (sistema de Leitner simplificado).
 // Cada palavra tem duas "cartas": russo → português (ru_pt) e português → russo (pt_ru).
 import { findInPhrase, plainKey } from './importTable.ts';
+import { decodePhrase } from './phrase.ts';
 import type { Direction, Review, Word } from './types.ts';
 
 const DAY = 86400000;
@@ -242,9 +243,10 @@ const capFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Forma da palavra como aparece na sua frase, ou null se não achar. */
 function formInPhrase(w: Word): string | null {
-  if (!oneWord(w.term) || !w.phrase) return null;
-  const h = findInPhrase(w.term, w.phrase);
-  return h ? w.phrase.slice(h.start, h.end) : null;
+  const text = decodePhrase(w.phrase).text;
+  if (!oneWord(w.term) || !text) return null;
+  const h = findInPhrase(w.term, text);
+  return h ? text.slice(h.start, h.end) : null;
 }
 
 /**
@@ -254,10 +256,11 @@ function formInPhrase(w: Word): string | null {
  * Devolve null quando não dá (palavra não achada na frase, expressão, poucas alternativas).
  */
 export function buildCloze(word: Word, all: Word[], rnd: () => number = Math.random, n = 5): Cloze | null {
-  if (!oneWord(word.term) || !word.phrase) return null;
-  const h = findInPhrase(word.term, word.phrase);
+  const phrase = decodePhrase(word.phrase).text;
+  if (!oneWord(word.term) || !phrase) return null;
+  const h = findInPhrase(word.term, phrase);
   if (!h) return null;
-  const answer = word.phrase.slice(h.start, h.end);
+  const answer = phrase.slice(h.start, h.end);
   const upper = answer.charAt(0) !== answer.charAt(0).toLowerCase();
   const fit = (t: string) => (upper ? capFirst(t) : t.toLowerCase());
   const used = new Set([norm(answer)]);
@@ -276,7 +279,7 @@ export function buildCloze(word: Word, all: Word[], rnd: () => number = Math.ran
   others.forEach((w) => add(oneWord(w.term) ? w.term : null));
   if (wrong.length < 3) return null;
   const options = shuffle([answer, ...wrong], rnd);
-  return { before: word.phrase.slice(0, h.start), after: word.phrase.slice(h.end), answer, options, correct: options.indexOf(answer) };
+  return { before: phrase.slice(0, h.start), after: phrase.slice(h.end), answer, options, correct: options.indexOf(answer) };
 }
 
 /** Decide se esta pergunta vira lacuna (palavra firme, sem ser a segunda tentativa) e monta. */

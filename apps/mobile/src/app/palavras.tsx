@@ -1,10 +1,10 @@
-import { colors as c, parseText, plainKey, reviewKey, type ParsedTable, type Word } from '@slovo/core';
+import { colors as c, decodePhrase, levelOf, notesWithoutLevel, parseText, plainKey, reviewKey, SITE_URL, wordState, type ParsedTable, type Word } from '@slovo/core';
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Btn, Card, Icon, ICONS, Phrase, Screen } from '@/components/ui';
+import { Btn, Card, Icon, ICONS, LevelBadge, Phrase, PhraseCard, Screen, VideoCard } from '@/components/ui';
 import { useApp, useStore } from '@/lib/app';
 import { speak } from '@/lib/speech';
 
@@ -20,11 +20,13 @@ function Dots({ box, label }: { box: number; label: string }) {
   );
 }
 
-function WordRow({ w, box1, box2 }: { w: Word; box1: number; box2: number }) {
+function WordRow({ w, box1, box2, videoId }: { w: Word; box1: number; box2: number; videoId?: string | null }) {
   const [open, setOpen] = useState(false);
+  const level = levelOf(w.term_notes);
   return (
     <Pressable onPress={() => setOpen(!open)} style={st.row} accessibilityRole="button">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        {level !== null && <LevelBadge level={level} short />}
         <View style={{ flex: 1 }}>
           <Text style={st.term}>{w.term}</Text>
           <Text style={st.tr}>{w.translation}</Text>
@@ -36,10 +38,8 @@ function WordRow({ w, box1, box2 }: { w: Word; box1: number; box2: number }) {
       </View>
       {open && (
         <View style={{ marginTop: 8, gap: 4 }}>
-          {!!w.phrase && <Phrase term={w.term} phrase={w.phrase} style={{ fontSize: 17, color: c.ink }} />}
-          {!!w.term_notes && <Text style={st.note}>{w.term_notes}</Text>}
-          {!!w.translation_notes && <Text style={st.note}>{w.translation_notes}</Text>}
-          <Pressable onPress={() => void speak(w.phrase || w.term)} style={st.listen} hitSlop={6}>
+          <PhraseCard term={w.term} phrase={w.phrase} notes={[w.term_notes, w.translation_notes]} lang="ru" videoId={videoId} />
+          <Pressable onPress={() => void speak(w.term)} style={st.listen} hitSlop={6}>
             <Icon d={ICONS.speaker} color={c.pri} size={18} />
             <Text style={{ color: c.pri, fontWeight: '700' }}>Ouvir</Text>
           </Pressable>
@@ -116,8 +116,8 @@ function PasteModal({ onClose }: { onClose(): void }) {
             {parsed.rows.slice(0, 40).map((r, k) => (
               <View key={k} style={[st.prev, r.problems.length > 0 && { backgroundColor: '#FFE9A8', borderColor: c.yellowLine }]}>
                 <Text style={st.term}>{r.term || '—'}<Text style={st.tr}>  {r.translation || ''}</Text></Text>
-                {!!r.termNotes && <Text style={st.note}>{r.termNotes}</Text>}
-                {!!r.phrase && <Phrase term={r.term} phrase={r.phrase} style={{ fontSize: 15, color: c.ink }} />}
+                {!!r.termNotes && <Text style={st.note}>{notesWithoutLevel(r.termNotes)}</Text>}
+                {!!r.phrase && <Phrase term={r.term} phrase={decodePhrase(r.phrase).text} style={{ fontSize: 15, color: c.ink }} />}
                 {r.problems.map((p) => (
                   <Text key={p} style={{ color: '#7A5500', fontWeight: '700' }}>{p} (corrija no site ou na tabela)</Text>
                 ))}
@@ -159,6 +159,7 @@ export default function Palavras() {
     <Screen title="Palavras">
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Btn label="Colar tabela" onPress={() => setPaste(true)} style={{ flex: 1 }} icon={<Icon d={ICONS.paste} color="#fff" />} />
+        <Btn kind="white" label="Do YouTube" onPress={() => void Linking.openURL(`${SITE_URL}/importar?aba=youtube`)} icon={<Icon d={ICONS.play} color={c.pri} />} />
         {user && (
           <Btn kind="white" label={store.sync === 'syncing' ? '…' : 'Atualizar'} onPress={() => void store.syncNow()} icon={<Icon d={ICONS.sync} color={c.pri} />} />
         )}
@@ -172,7 +173,7 @@ export default function Palavras() {
         <Card style={{ padding: 6 }}>
           {found.length === 0 && <Text style={[st.p, { padding: 12 }]}>Nada encontrado.</Text>}
           {found.slice(0, 50).map((w) => (
-            <WordRow key={w.id} w={w} box1={box(w, 'ru_pt')} box2={box(w, 'pt_ru')} />
+            <WordRow key={w.id} w={w} box1={box(w, 'ru_pt')} box2={box(w, 'pt_ru')} videoId={store.videoOf(store.listOf(w))?.id} />
           ))}
         </Card>
       ) : store.lists.length === 0 ? (
@@ -186,6 +187,9 @@ export default function Palavras() {
         store.lists.map((l) => {
           const ws = byList.get(l.id) ?? [];
           const open = openList === l.id;
+          const video = store.videoOf(l);
+          const levels = [1, 2, 3].map((n) => ws.filter((w) => levelOf(w.term_notes) === n).length);
+          const pct = ws.length ? Math.round((ws.filter((w) => wordState(w, store.reviews) === 'dominada').length / ws.length) * 100) : 0;
           return (
             <Card key={l.id} style={{ padding: 0, overflow: 'hidden' }}>
               <Pressable onPress={() => setOpenList(open ? null : l.id)} style={st.listHead} accessibilityRole="button">
@@ -197,8 +201,18 @@ export default function Palavras() {
               </Pressable>
               {open && (
                 <View style={{ paddingHorizontal: 6, paddingBottom: 6 }}>
+                  {video && (
+                    <View style={{ paddingHorizontal: 6, paddingBottom: 8, gap: 10 }}>
+                      <VideoCard video={video} pct={pct} text={`Você já domina ${pct}% das palavras`} />
+                      {levels.some(Boolean) && (
+                        <View style={{ flexDirection: 'row', gap: 6 }}>
+                          {levels.map((n, i) => (n ? <LevelBadge key={i} level={i + 1} count={n} /> : null))}
+                        </View>
+                      )}
+                    </View>
+                  )}
                   {ws.map((w) => (
-                    <WordRow key={w.id} w={w} box1={box(w, 'ru_pt')} box2={box(w, 'pt_ru')} />
+                    <WordRow key={w.id} w={w} box1={box(w, 'ru_pt')} box2={box(w, 'pt_ru')} videoId={video?.id} />
                   ))}
                   {!user && (
                     <Btn

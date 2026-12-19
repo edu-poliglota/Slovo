@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { answer, intervalDays, boxAfterWrong, buildCloze, clozeFor, buildOptions, buildSession, reviewKey, streak, progressStats, repeatedErrors } from '../src/srs.ts';
 import { parseText, splitRussian } from '../src/importTable.ts';
+import { decodePhrase, encodePhrase, levelOf, videoKey } from '../src/phrase.ts';
 import type { Review, Word } from '../src/types.ts';
 
 const w = (i: number, list = 'L1', term = `слово${i}`, tr = `palavra${i}`): Word => ({ id: `w${i}`, list_id: list, term, term_notes: '', translation: tr, translation_notes: '', phrase: '', key: term, position: i });
@@ -158,4 +159,17 @@ test('lacuna: só para palavras firmes e nunca para expressões ou sem frase', (
   assert.ok(clozeFor(animals[0], r(4), animals, false, () => 0), 'caixa 4 sim');
   assert.equal(clozeFor(animals[0], r(6), animals, true, () => 0), null, 'segunda tentativa: pergunta comum');
   assert.equal(clozeFor(animals[0], r(6), animals, false, () => 0.9), null, 'só 1 vez em 3');
+});
+
+test('frase do vídeo com tempo e exemplos: lê, grava e a lacuna usa só a frase', () => {
+  const raw = encodePhrase({ time: 42, text: 'Да́ша — моя́ лу́чшая подру́га.', examples: [{ ru: 'У меня́ мно́го подру́г.', pt: 'Tenho muitas amigas.' }] });
+  assert.equal(raw, '[0:42] Да́ша — моя́ лу́чшая подру́га.\nУ меня́ мно́го подру́г. | Tenho muitas amigas.');
+  assert.deepEqual(decodePhrase(raw).examples, [{ ru: 'У меня́ мно́го подру́г.', pt: 'Tenho muitas amigas.' }]);
+  assert.equal(decodePhrase('пти́ца в кле́тке').time, null);
+  assert.equal(levelOf('ж · nível 1'), 1);
+  assert.equal(videoKey('Как мы учились 2'), 'как мы учились');
+  const ws = animals.map((x) => (x.id === 'w1' ? { ...x, phrase: '[1:05] Пти́ца в кле́тке.\nКот в кле́тке. | O gato está na gaiola.' } : x));
+  const z = buildCloze(ws[0], ws, () => 0.4)!;
+  assert.equal(z.before, 'Пти́ца в ');
+  assert.equal(z.after, '.');
 });

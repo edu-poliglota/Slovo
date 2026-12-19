@@ -1,7 +1,7 @@
-import { colors as c, CREDIT, CREDIT_URL, findInPhrase } from '@slovo/core';
+import { colors as c, CREDIT, CREDIT_URL, decodePhrase, findInPhrase, formatTime, notesWithoutLevel, thumbnailUrl, videoUrl } from '@slovo/core';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewProps, type ViewStyle } from 'react-native';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewProps, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { speak } from '@/lib/speech';
@@ -121,31 +121,85 @@ export function Phrase({ term, phrase, style }: { term: string; phrase: string; 
   );
 }
 
-/** Cartão "Frase do vídeo", mostrado depois da resposta. */
-export function PhraseCard({ term, phrase, notes, lang }: { term: string; phrase: string; notes: string[]; lang: string }) {
-  const n = notes.filter(Boolean);
-  if (!phrase && !n.length) return null;
+/** Cartão "Frase do vídeo", mostrado depois da resposta: tempo no vídeo, frase e exemplos traduzidos. */
+export function PhraseCard({ term, phrase, notes, lang, videoId }: { term: string; phrase: string; notes: string[]; lang: string; videoId?: string | null }) {
+  const { time, text, examples } = decodePhrase(phrase);
+  const n = notes.map(notesWithoutLevel).filter(Boolean);
+  if (!text && !n.length) return null;
   return (
     <View style={s.frase}>
-      {!!phrase && (
+      {!!text && (
         <>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text style={s.label}>FRASE DO VÍDEO</Text>
-            <Pressable onPress={() => void speak(phrase, lang)} accessibilityRole="button" accessibilityLabel="Ouvir a frase" hitSlop={10}>
-              <Icon d={ICONS.speaker} color={c.pri} />
-            </Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              {time !== null && !!videoId && (
+                <Pressable onPress={() => void Linking.openURL(videoUrl(videoId, time))} style={s.time} accessibilityRole="link" accessibilityLabel={`Abrir o vídeo em ${formatTime(time)}`} hitSlop={8}>
+                  <Text style={s.timeT}>▶ {formatTime(time)}</Text>
+                </Pressable>
+              )}
+              <Pressable onPress={() => void speak(text, lang)} accessibilityRole="button" accessibilityLabel="Ouvir a frase" hitSlop={10}>
+                <Icon d={ICONS.speaker} color={c.pri} />
+              </Pressable>
+            </View>
           </View>
-          <Phrase term={term} phrase={phrase} style={{ fontSize: 21, fontWeight: '600', color: c.ink, marginTop: 4, lineHeight: 28 }} />
+          <Phrase term={term} phrase={text} style={{ fontSize: 21, fontWeight: '600', color: c.ink, marginTop: 4, lineHeight: 28 }} />
         </>
       )}
       {n.map((x) => (
         <Text key={x} style={{ fontSize: 14, color: c.mute, marginTop: 4, lineHeight: 19 }}>{x}</Text>
       ))}
+      {examples.length > 0 && (
+        <View style={s.examples}>
+          <Text style={s.label}>MAIS EXEMPLOS</Text>
+          {examples.map((e) => (
+            <Pressable key={e.ru} onPress={() => void speak(e.ru, lang)} accessibilityRole="button" accessibilityLabel={`Ouvir: ${e.ru}`} style={{ marginTop: 6 }}>
+              <Phrase term={term} phrase={e.ru} style={{ fontSize: 16, fontWeight: '600', color: c.ink, lineHeight: 22 }} />
+              <Text style={{ fontSize: 14, color: c.mute, lineHeight: 19 }}>{e.pt}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+      {examples.length > 0 && <Text style={{ fontSize: 11.5, color: c.mute, marginTop: 6 }}>Exemplos: Tatoeba (CC BY)</Text>}
     </View>
   );
 }
 
+/** Selo do nível pela frequência (só palavras vindas de vídeo). */
+export function LevelBadge({ level, short, count }: { level: number; short?: boolean; count?: number }) {
+  const tone = level === 1 ? [c.okSoft, c.okText] : level === 2 ? [c.yellowSoft, '#7A5500'] : [c.badSoft, c.badText];
+  return (
+    <Text style={[s.level, { backgroundColor: tone[0], color: tone[1] }]}>{short ? `N${level}` : `Nível ${level}`}{count !== undefined ? ` · ${count}` : ''}</Text>
+  );
+}
+
+/** Cartão "Assistir ao vídeo" com a miniatura e quanto da lista já está dominado. */
+export function VideoCard({ video, pct, text, big }: { video: { id: string; title: string }; pct?: number; text?: string; big?: boolean }) {
+  return (
+    <Pressable onPress={() => void Linking.openURL(videoUrl(video.id))} accessibilityRole="link" accessibilityLabel={`Assistir ao vídeo ${video.title} no YouTube`} style={[s.video, big && { flexDirection: 'column', alignItems: 'stretch' }]}>
+      <Image source={{ uri: thumbnailUrl(video.id) }} style={big ? s.thumbBig : s.thumb} />
+      <View style={{ flex: big ? 0 : 1, gap: 3 }}>
+        <Text style={s.label}>ASSISTIR AO VÍDEO</Text>
+        <Text style={{ fontSize: 16, fontWeight: '800', color: c.ink }} numberOfLines={2}>{video.title}</Text>
+        {!!text && <Text style={{ fontSize: 14, color: c.mute, lineHeight: 19 }}>{text}</Text>}
+        {pct !== undefined && (
+          <View style={{ height: 6, borderRadius: 6, backgroundColor: c.line, marginTop: 4, overflow: 'hidden' }}>
+            <View style={{ width: `${pct}%`, height: '100%', backgroundColor: c.ok }} />
+          </View>
+        )}
+      </View>
+    </Pressable>
+  );
+}
+
 export const s = StyleSheet.create({
+  time: { backgroundColor: c.card, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+  timeT: { color: c.pri, fontWeight: '800', fontSize: 13 },
+  examples: { borderTopWidth: 1, borderTopColor: '#B9C2F0', marginTop: 10, paddingTop: 8 },
+  level: { fontSize: 11.5, fontWeight: '800', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, overflow: 'hidden', alignSelf: 'flex-start' },
+  video: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.card, borderWidth: 2, borderColor: c.pri, borderRadius: 18, padding: 12 },
+  thumb: { width: 96, height: 54, borderRadius: 10, backgroundColor: '#2B2F45' },
+  thumbBig: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12, backgroundColor: '#2B2F45', marginBottom: 10 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16 },
   h1: { flex: 1, fontSize: 28, fontWeight: '800', color: c.ink, letterSpacing: -0.5 },
   gear: { width: 46, height: 46, borderRadius: 14, borderWidth: 1, borderColor: c.line, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', marginLeft: 6 },

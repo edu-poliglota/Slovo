@@ -1,11 +1,11 @@
 import {
-  buildOptions, buildSession, clozeFor, colors as c, promptText, reviewKey, type SessionItem,
+  buildOptions, buildSession, clozeFor, colors as c, levelOf, promptText, reviewKey, wordState, type SessionItem,
 } from '@slovo/core';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Btn, Icon, ICONS, PhraseCard } from '@/components/ui';
+import { Btn, Icon, ICONS, PhraseCard, VideoCard } from '@/components/ui';
 import { store } from '@/lib/store';
 import { reschedule } from '@/lib/reminder';
 import { speak, stopSpeaking } from '@/lib/speech';
@@ -60,6 +60,7 @@ export default function Sessao() {
 
   if (finished || !item || !opts) {
     const pct = score.total ? Math.round((score.right / score.total) * 100) : 0;
+    const suggest = videoToWatch(queue);
     return (
       <View style={[st.root, st.center, { paddingTop: insets.top, paddingHorizontal: 24 }]}>
         <View style={st.endCard}>
@@ -67,6 +68,11 @@ export default function Sessao() {
           <Text style={st.endBig}>{score.right}/{score.total}</Text>
           <Text style={st.endP}>{pct >= 80 ? 'Ótimo! Отли́чно!' : pct >= 50 ? 'Bom trabalho. As erradas voltam amanhã.' : 'Continue: as erradas voltam amanhã para você fixar.'}</Text>
         </View>
+        {suggest && (
+          <View style={{ alignSelf: 'stretch', marginTop: 16 }}>
+            <VideoCard big video={suggest} text="Você já sabe as palavras de nível 1. Boa hora para assistir." />
+          </View>
+        )}
         <Btn kind="yellow" label="Voltar ao início" onPress={() => router.navigate('/')} style={{ marginTop: 22, alignSelf: 'stretch' }} />
       </View>
     );
@@ -180,7 +186,7 @@ export default function Sessao() {
           );
         })}
 
-        {answered && !cloze && <PhraseCard term={w.term} phrase={w.phrase} notes={notes} lang={lang} />}
+        {answered && !cloze && <PhraseCard term={w.term} phrase={w.phrase} notes={notes} lang={lang} videoId={store.videoOf(list)?.id} />}
         {answered && cloze && (
           <View style={st.wordCard}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -214,6 +220,22 @@ export default function Sessao() {
       </View>
     </View>
   );
+}
+
+/**
+ * Vídeo para sugerir no fim da sessão: de uma lista estudada agora, quando 80% das
+ * palavras de nível 1 dela já estão dominadas.
+ */
+function videoToWatch(items: Item[]) {
+  for (const listId of new Set(items.map((x) => x.word.list_id))) {
+    const list = store.lists.find((l) => l.id === listId);
+    const video = store.videoOf(list);
+    if (!video) continue;
+    const basic = store.words.filter((w) => w.list_id === listId && levelOf(w.term_notes) === 1);
+    const known = basic.filter((w) => wordState(w, store.reviews) === 'dominada').length;
+    if (basic.length && known / basic.length >= 0.8) return video;
+  }
+  return null;
 }
 
 const st = StyleSheet.create({

@@ -7,3 +7,4 @@ export * from './quotes.ts';
 export * from './releases.ts';
 export * from './version.ts';
 export * from './id.ts';
+export * from './phrase.ts';

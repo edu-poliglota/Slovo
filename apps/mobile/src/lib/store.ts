@@ -2,8 +2,8 @@
 // Com login Google, baixa as listas do site e envia as revisões por uma fila.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  answer as srsAnswer, dayKey, plainKey, reviewKey, uuid,
-  type Direction, type ParsedRow, type Review, type Word, type WordList,
+  answer as srsAnswer, dayKey, plainKey, reviewKey, uuid, videoKey,
+  type Direction, type ParsedRow, type Review, type SavedVideo, type Word, type WordList,
 } from '@slovo/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -24,8 +24,10 @@ interface Data {
   /** Revisões ainda não enviadas para a nuvem. */
   queue: string[];
   lastPull: string | null;
+  /** Vídeo do YouTube de cada lista importada pelo site (chave: nome-base sem acento). */
+  videos?: Record<string, SavedVideo>;
 }
-const EMPTY: Data = { lists: [], words: [], reviews: {}, studyDays: [], queue: [], lastPull: null };
+const EMPTY: Data = { lists: [], words: [], reviews: {}, studyDays: [], queue: [], lastPull: null, videos: {} };
 
 const dataKey = (owner: string) => `slovo:data:${owner}`;
 const SETTINGS_KEY = 'slovo:settings';
@@ -68,6 +70,12 @@ class Store {
   }
   get isCloud() {
     return !!this.cloud;
+  }
+  /** Vídeo da lista ("Nome", "Nome 2"… usam o vídeo de "Nome"). */
+  videoOf(list: { name: string } | undefined): SavedVideo | null {
+    if (!list) return null;
+    const v = this.data.videos ?? {};
+    return v[plainKey(list.name)] ?? v[videoKey(list.name)] ?? null;
   }
   listOf(word: Word) {
     return this.data.lists.find((l) => l.id === word.list_id);
@@ -198,6 +206,7 @@ class Store {
     try {
       await this.push(sb);
       await this.pull(sb);
+      await this.pullVideos(sb);
       this.sync = 'idle';
       this.lastError = null;
     } catch (e) {
@@ -235,6 +244,12 @@ class Store {
       out.push(...((data ?? []) as T[]));
       if (!data || data.length < 1000) return out;
     }
+  }
+
+  private async pullVideos(sb: SupabaseClient) {
+    const { data } = await sb.auth.getUser();
+    const videos = data.user?.user_metadata?.['slovo_videos'];
+    if (videos && typeof videos === 'object') this.data.videos = videos as Record<string, SavedVideo>;
   }
 
   private async pull(sb: SupabaseClient) {
