@@ -13,6 +13,9 @@ export const MASTERED_BOX = 5;
 
 export const reviewKey = (wordId: string, dir: Direction) => `${wordId}:${dir}`;
 
+/** Palavra que pode aparecer no app: não excluída, com russo e com tradução. */
+export const usable = (w: Word) => !w.deleted_at && !!w.term?.trim() && !!w.translation?.trim();
+
 /** Fim do dia local de `now` (o que vence hoje entra na sessão de hoje). */
 export function endOfDay(now: Date): number {
   const d = new Date(now);
@@ -79,7 +82,7 @@ export interface SessionOptions {
 /** Monta a sessão: primeiro o que foi errado, depois o que venceu, depois palavras novas. */
 export function buildSession(words: Word[], reviews: Map<string, Review>, now = new Date(), opt: SessionOptions): SessionItem[] {
   const limit = endOfDay(now);
-  const pool = words.filter((w) => !w.deleted_at && (!opt.listIds?.length || opt.listIds.includes(w.list_id)));
+  const pool = words.filter((w) => usable(w) && (!opt.listIds?.length || opt.listIds.includes(w.list_id)));
   const errs: (SessionItem & { t: number })[] = [];
   const due: (SessionItem & { t: number })[] = [];
   const fresh: SessionItem[] = [];
@@ -163,7 +166,7 @@ export function buildOptions(word: Word, dir: Direction, all: Word[], rnd: () =>
     }
     return out;
   };
-  const alive = all.filter((w) => !w.deleted_at && w.id !== word.id);
+  const alive = all.filter((w) => usable(w) && w.id !== word.id);
   let wrong = pick(alive.filter((w) => w.list_id === word.list_id));
   if (wrong.length < n - 1) wrong = wrong.concat(pick(alive.filter((w) => w.list_id !== word.list_id))).slice(0, n - 1);
   const options = shuffle([right, ...wrong], rnd);
@@ -189,7 +192,7 @@ export function wordState(w: Word, reviews: Map<string, Review>): WordState {
 }
 
 export function progressStats(words: Word[], reviews: Map<string, Review>) {
-  const alive = words.filter((w) => !w.deleted_at);
+  const alive = words.filter(usable);
   const res = { dominada: 0, aprendendo: 0, nova: 0, total: alive.length };
   for (const w of alive) res[wordState(w, reviews)]++;
   return res;
@@ -198,7 +201,7 @@ export function progressStats(words: Word[], reviews: Map<string, Review>) {
 /** Palavras com 3 erros ou mais (somando os dois sentidos), mais erradas primeiro. */
 export function repeatedErrors(words: Word[], reviews: Map<string, Review>, min = 3) {
   return words
-    .filter((w) => !w.deleted_at)
+    .filter(usable)
     .map((w) => ({ word: w, wrong: (reviews.get(reviewKey(w.id, 'ru_pt'))?.wrong ?? 0) + (reviews.get(reviewKey(w.id, 'pt_ru'))?.wrong ?? 0) }))
     .filter((x) => x.wrong >= min)
     .sort((a, b) => b.wrong - a.wrong);
@@ -273,7 +276,7 @@ export function buildCloze(word: Word, all: Word[], rnd: () => number = Math.ran
     wrong.push(fit(t));
   };
   add(word.term);
-  const others = shuffle(all.filter((w) => !w.deleted_at && w.id !== word.id), rnd)
+  const others = shuffle(all.filter((w) => usable(w) && w.id !== word.id), rnd)
     .sort((a, b) => Number(b.list_id === word.list_id) - Number(a.list_id === word.list_id));
   others.forEach((w) => add(formInPhrase(w)));
   others.forEach((w) => add(oneWord(w.term) ? w.term : null));

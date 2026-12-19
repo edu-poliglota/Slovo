@@ -2,7 +2,7 @@
 // Com login Google, baixa as listas do site e envia as revisões por uma fila.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  answer as srsAnswer, dayKey, plainKey, reviewKey, uuid, videoKey,
+  answer as srsAnswer, dayKey, plainKey, reviewKey, usable, uuid, videoKey,
   type Direction, type ParsedRow, type Review, type SavedVideo, type Word, type WordList,
 } from '@slovo/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -57,7 +57,8 @@ class Store {
     return this.data.lists.filter((l) => !l.deleted_at);
   }
   get words() {
-    return this.data.words.filter((w) => !w.deleted_at);
+    // Sem tradução (ou sem o russo) a palavra não aparece no app.
+    return this.data.words.filter(usable);
   }
   get reviews() {
     return this.reviewMap;

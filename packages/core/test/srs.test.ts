@@ -173,3 +173,12 @@ test('frase do vídeo com tempo e exemplos: lê, grava e a lacuna usa só a fras
   assert.equal(z.before, 'Пти́ца в ');
   assert.equal(z.after, '.');
 });
+
+test('palavra sem tradução não entra na sessão nem nas alternativas', () => {
+  const ws = [w(0), { ...w(1), translation: '  ' }, { ...w(2), term: '' }, w(3), w(4), w(5), w(6)];
+  const s = buildSession(ws, new Map(), now, { size: 15, maxNew: 10 });
+  assert.deepEqual(s.map((i) => i.word.id).sort(), ['w0', 'w3', 'w4', 'w5', 'w6']);
+  const { options } = buildOptions(ws[0], 'ru_pt', ws, () => 0.3);
+  assert.ok(!options.includes('  ') && !options.includes(''));
+  assert.equal(progressStats(ws, new Map()).total, 5);
+});
